@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { generateReportPDF } from "@/lib/pdf-generator";
+import { marketingSampleReport } from "@/lib/marketing-sample-data";
 import Link from "next/link";
 
 export default function AdminReportsPage() {
@@ -198,6 +199,38 @@ export default function AdminReportsPage() {
             </div>
         </div>
 
+        {/* Marketing Alpha Section */}
+        <div className="mb-12">
+            <div className="glass-card border-primary/20 bg-primary/5 p-8 flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
+                <div className="absolute -right-10 -top-10 w-40 h-40 bg-primary/10 blur-3xl rounded-full" />
+                <div className="relative z-10">
+                    <div className="flex items-center gap-2 mb-2">
+                        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                        <span className="text-[10px] font-black text-primary uppercase tracking-widest">PREMIUM MARKETING ASSETS</span>
+                    </div>
+                    <h3 className="text-xl font-black text-white uppercase tracking-tight mb-2">Marketing-Muster <span className="text-primary italic">PDF</span></h3>
+                    <p className="text-muted-foreground text-xs max-w-md uppercase leading-relaxed font-bold tracking-tight">
+                        Generieren Sie einen professionell gebrandeten Musterbericht für Werbezwecke. 
+                        Dieses PDF enthält realistische Beispieldaten der <span className="text-white italic">Präzisionswerkzeuge Müller GmbH</span> und ist mit einem Wasserzeichen versehen.
+                    </p>
+                </div>
+                <div className="relative z-10 flex flex-col sm:flex-row gap-3">
+                    <Button 
+                        onClick={async () => {
+                            setLoading(true);
+                            await generateReportPDF(marketingSampleReport, "Präzisionswerkzeuge Müller GmbH", true, secret);
+                            setLoading(false);
+                        }}
+                        disabled={loading}
+                        className="bg-primary hover:bg-primary/80 text-white font-black uppercase tracking-widest text-[10px] h-12 px-8 gap-3 shadow-lg shadow-primary/20 ring-1 ring-white/20"
+                    >
+                        <FileText className="h-4 w-4" />
+                        Muster PDF laden
+                    </Button>
+                </div>
+            </div>
+        </div>
+
         {/* Reports Table Wrapper */}
         <div className="glass-card border-white/5 overflow-hidden">
             <div className="overflow-x-auto">
@@ -270,7 +303,12 @@ export default function AdminReportsPage() {
                                                     Resend
                                                 </Button>
                                                 <Button 
-                                                    onClick={() => generateReportPDF(report.report_data || report, report.firmenname)}
+                                                    onClick={async () => {
+                                                        const reportData = report.report_data || report;
+                                                        // Ensure ID is present for server-side saving
+                                                        if (!reportData.id) reportData.id = report.id;
+                                                        await generateReportPDF(reportData, report.firmenname, false, secret);
+                                                    }}
                                                     variant="outline" 
                                                     size="sm"
                                                     className="h-8 border-white/10 hover:bg-primary hover:border-primary hover:text-white text-[9px] font-black uppercase tracking-widest gap-2"

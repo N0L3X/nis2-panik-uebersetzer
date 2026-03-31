@@ -113,12 +113,17 @@ export interface NIS2Check {
 }
 
 export interface GeneratedReport {
+  id?: string;
   meta: {
     generiert_am: string;
     tool_version: string;
     betroffenheit: Betroffenheit;
     branche: string;
     disclaimer: string;
+    firmenname?: string;
+    contact_email?: string;
+    pdf_exported?: boolean;
+    pdf_url?: string;
   };
   is_richtlinie: {
     titel: string;

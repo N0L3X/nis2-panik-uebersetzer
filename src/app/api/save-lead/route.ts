@@ -55,28 +55,43 @@ export async function POST(req: Request) {
     }
 
     // 3. Create a formal 'Report' entry
-    const { error: repError } = await supabase
+    console.log("Saving formal report entry to DB...", { 
+      sessionId, 
+      betroffenheit: reportData.meta.betroffenheit,
+      branche: reportData.meta.branche 
+    });
+
+    const reportToInsert = {
+      user_id: userId || null,
+      questionnaire_id: response.id,
+      session_id: sessionId || null,
+      branche: quickCheckAnswers.branche || reportData.meta.branche || 'sonstiges',
+      firmenname: leadInfo.company || quickCheckAnswers.firmenname || reportData.meta.firmenname || 'Unbekannt',
+      contact_email: leadInfo.email || reportData.meta.contact_email || 'info@example.com',
+      betroffenheit: reportData.meta.betroffenheit || 'nicht_betroffen',
+      version: reportData.meta.tool_version || '2.0',
+      meta: reportData.meta,
+      is_richtlinie: reportData.is_richtlinie,
+      risiko_matrix: reportData.risiko_matrix,
+      todo_liste: reportData.todo_liste,
+      nis2_check: reportData.nis2_check,
+      auditor_brief: reportData.auditor_brief,
+      risk_score: reportData.risiko_matrix?.gesamt_risiko_score || 0,
+      generation_status: 'completed',
+      created_at: new Date().toISOString()
+    };
+
+    const { data: dbReport, error: repError } = await supabase
       .from('reports')
-      .insert({
-        user_id: userId || null,
-        questionnaire_id: response.id,
-        session_id: sessionId,
-        branche: quickCheckAnswers.branche,
-        firmenname: leadInfo.company || quickCheckAnswers.firmenname,
-        contact_email: leadInfo.email,
-        betroffenheit: reportData.meta.betroffenheit,
-        version: reportData.meta.tool_version,
-        is_richtlinie: reportData.is_richtlinie,
-        risiko_matrix: reportData.risiko_matrix,
-        todo_liste: reportData.todo_liste,
-        nis2_check: reportData.nis2_check,
-        auditor_brief: reportData.auditor_brief,
-        generation_status: 'completed',
-        created_at: new Date().toISOString()
-      });
+      .insert(reportToInsert)
+      .select()
+      .single();
 
     if (repError) {
-      console.error("Supabase report table insert failed:", repError);
+      console.error("Supabase report table insert failed! CRITICAL:", JSON.stringify(repError, null, 2));
+      console.error("Payload attempted:", JSON.stringify(reportToInsert, null, 2));
+    } else {
+      console.log("Formal report record created successfully ID:", dbReport.id);
     }
 
     // 4. Send Automated Professional Email

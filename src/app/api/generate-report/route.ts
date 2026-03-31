@@ -14,9 +14,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing required data" }, { status: 400 });
     }
 
-    const prompt = `
-Du bist ein leitender Auditor für Informationssicherheit und ein weltweit führender Experte für die EU-Richtlinie NIS2.
-Deine Aufgabe ist eine **tiefgreifende, analytische Auswertung** eines Unternehmensprofils und eines spezifischen IT-Sicherheits-Fragebogens.
+        const prompt = `
+Du bist das leitende KI-System des **Zertifizierten Security-Boards**.
+Unter der fachlichen Aufsicht eines IHK Zertifizierten Cybersecurity Advisors erstellst du hochprofessionelle NIS2-Audits.
+Deine Aufgabe ist eine **tiefgreifende, analytische Auswertung** eines Unternehmensprofils im Auftrag der Geschäftsführung.
 
 DATEN-PROFIL:
 - Unternehmen: ${quickCheckAnswers.firmenname || "KMU"}
@@ -80,7 +81,7 @@ GEWÜNSCHTES FORMAT (NUR VALIDES JSON):
     ]
   },
   "auditor_brief": { 
-    "inhalt": "Ein vertraulicher Text für die Geschäftsführung/IT-Leiter über die kritischsten Baustellen (Markdown)." 
+    "inhalt": "Ein vertraulicher Text für die Geschäftsführung/IT-Leiter (Markdown). Erwähne am Ende, dass dieser Bericht vom **Zertifizierten Security-Board** unter fachlicher Aufsicht eines IHK zertifizierten Advisors erstellt wurde." 
   }
 }
 `;
@@ -99,31 +100,44 @@ GEWÜNSCHTES FORMAT (NUR VALIDES JSON):
     const reportContent = JSON.parse(reportContentString) as GeneratedReport;
 
     // Report in Supabase speichern (Admin Client für absolute Persistenz-Garantie)
+    console.log("Attempting to save report to Supabase...", { 
+      firmenname: quickCheckAnswers.firmenname, 
+      email: quickCheckAnswers.email,
+      betroffenheit 
+    });
+
+    const reportDataToInsert = {
+      user_id: userId || null,
+      session_id: sessionId || null,
+      questionnaire_id: null,
+      betroffenheit: betroffenheit || reportContent.meta.betroffenheit || 'nicht_betroffen',
+      branche: quickCheckAnswers.branche || reportContent.meta.branche || 'sonstiges',
+      firmenname: quickCheckAnswers.firmenname || reportContent.meta.firmenname || "KMU",
+      contact_email: quickCheckAnswers.email || reportContent.meta.contact_email || "info@example.com",
+      meta: reportContent.meta,
+      is_richtlinie: reportContent.is_richtlinie,
+      risiko_matrix: reportContent.risiko_matrix,
+      todo_liste: reportContent.todo_liste,
+      nis2_check: reportContent.nis2_check,
+      auditor_brief: reportContent.auditor_brief,
+      risk_score: reportContent.risiko_matrix?.gesamt_risiko_score || 0,
+      generation_status: "completed",
+      llm_model: "gemini-1.5-pro",
+      llm_tokens_used: 0, 
+    };
+
     const { data: savedReport, error: dbError } = await supabaseAdmin
       .from("reports")
-      .insert({
-        user_id: userId || null,
-        session_id: sessionId,
-        questionnaire_id: null,
-        betroffenheit,
-        branche: quickCheckAnswers.branche,
-        firmenname: quickCheckAnswers.firmenname,
-        contact_email: quickCheckAnswers.email,
-        is_richtlinie: reportContent.is_richtlinie,
-        risiko_matrix: reportContent.risiko_matrix,
-        todo_liste: reportContent.todo_liste,
-        nis2_check: reportContent.nis2_check,
-        auditor_brief: reportContent.auditor_brief,
-        generation_status: "completed",
-        llm_model: "gemini-1.5-pro",
-        llm_tokens_used: 0, 
-      })
+      .insert(reportDataToInsert)
       .select()
       .single();
 
     if (dbError) {
-      console.error("Error saving report to DB:", dbError);
+      console.error("CRITICAL DB ERROR while saving report:", JSON.stringify(dbError, null, 2));
+      console.error("Payload attempted:", JSON.stringify(reportDataToInsert, null, 2));
+      // We don't fail the whole request because the user waiting for the report should still get the content
     } else {
+      console.log("Report successfully saved with ID:", savedReport.id);
       // Trigger Email Notification (Optional/Background)
       const leadEmail = quickCheckAnswers.email || "info@example.com";
       try {
