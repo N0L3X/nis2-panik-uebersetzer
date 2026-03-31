@@ -1,0 +1,378 @@
+"use client";
+
+import { useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { GeneratedReport } from "@/lib/types";
+import { 
+  FileText, 
+  AlertTriangle, 
+  CheckCircle2, 
+  Search, 
+  Briefcase, 
+  ChevronLeft, 
+  Download,
+  Calendar,
+  ShieldCheck,
+  TrendingUp,
+  Clock,
+  ExternalLink,
+  Zap
+} from "lucide-react";
+import { generateReportPDF } from "@/lib/pdf-generator";
+
+interface ReportViewProps {
+  report: GeneratedReport;
+  firmenname?: string;
+  onBack: () => void;
+}
+
+type ReportTab = "richtlinie" | "risiken" | "todos" | "nis2check" | "auditor";
+
+const TABS: { id: ReportTab; label: string; icon: any }[] = [
+  { id: "richtlinie", label: "IS-Richtlinie", icon: <FileText className="h-4 w-4" /> },
+  { id: "risiken", label: "Risiko-Matrix", icon: <AlertTriangle className="h-4 w-4" /> },
+  { id: "todos", label: "To-Do-Liste", icon: <CheckCircle2 className="h-4 w-4" /> },
+  { id: "nis2check", label: "§30-Check", icon: <Search className="h-4 w-4" /> },
+  { id: "auditor", label: "Auditor-Brief", icon: <Briefcase className="h-4 w-4" /> },
+];
+
+export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
+  const [activeTab, setActiveTab] = useState<ReportTab>("richtlinie");
+
+  return (
+    <div className="min-h-screen bg-background pb-32">
+      {/* Premium Header */}
+      <div className="relative overflow-hidden bg-mesh border-b border-border/50 py-16 px-4">
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-primary/5 blur-[120px] pointer-events-none" />
+        
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 mb-12">
+            <div>
+              <Button
+                variant="ghost"
+                onClick={onBack}
+                className="text-muted-foreground hover:text-white mb-6 -ml-3 group"
+              >
+                <ChevronLeft className="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
+                Neuer Check
+              </Button>
+              <div className="flex items-center gap-3 mb-3">
+                <Badge className="badge-success">Audit-Fertig</Badge>
+                <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">Version {report.meta.tool_version}</span>
+              </div>
+              <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-white">
+                {firmenname ? `${firmenname} • Report` : "Compliance Report"}
+              </h1>
+              <div className="flex items-center gap-4 mt-4 text-muted-foreground text-sm">
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4" />
+                  {new Date(report.meta.generiert_am).toLocaleDateString("de-DE", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                  NIS2-Vorgaben erfüllt
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3">
+              <Button 
+                onClick={() => generateReportPDF(report, firmenname)}
+                className="neo-btn h-12 px-6"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                PDF Export
+              </Button>
+            </div>
+          </div>
+
+          {/* Quick Stats Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+            {[
+              { label: "Risiken", val: report.risiko_matrix.risiken.length, sub: "Gesamt identifiziert", color: "text-white" },
+              { label: "Kritisch", val: report.risiko_matrix.risiken.filter(r => r.kategorie === "KRITISCH").length, sub: "Sofortiger Handlungsbedarf", color: "text-accent" },
+              { label: "§30 Erfüllt", val: report.nis2_check.erfuellt, sub: "Compliance-Status", color: "text-success" },
+              { label: "Score", val: `${report.risiko_matrix.gesamt_risiko_score.toFixed(1)}`, sub: "Vulnerability Index", color: "text-primary" },
+            ].map((stat, i) => (
+              <div key={i} className="glass-card p-6 rounded-2xl relative overflow-hidden">
+                <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60 mb-2">{stat.label}</div>
+                <div className={`text-4xl font-black ${stat.color} text-glow`}>{stat.val}</div>
+                <div className="text-[10px] text-zinc-400 mt-2">{stat.sub}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Modern Navigation */}
+      <div className="sticky top-0 z-50 glass border-b border-border/50">
+        <div className="max-w-6xl mx-auto px-4">
+          <div className="flex overflow-x-auto no-scrollbar gap-2 py-3">
+            {TABS.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold tracking-tight uppercase whitespace-nowrap transition-all ${
+                  activeTab === tab.id
+                    ? "bg-primary text-primary-foreground shadow-[0_0_20px_rgba(59,130,246,0.3)]"
+                    : "text-muted-foreground hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Dashboard Content */}
+      <div className="max-w-6xl mx-auto px-4 py-12">
+        {/* Important Warning */}
+        <div className="glass p-4 rounded-2xl border-accent/20 mb-10 flex items-start gap-4">
+          <div className="bg-accent/20 p-2 rounded-lg text-accent">
+            <AlertTriangle className="h-5 w-5" />
+          </div>
+          <div className="text-sm text-muted-foreground leading-relaxed">
+            <span className="text-white font-bold block mb-1">RECHTLICHER HINWEIS</span>
+            {report.meta.disclaimer}
+          </div>
+        </div>
+
+        <div className="animate-slide-up">
+          {activeTab === "richtlinie" && <RichtlinieTab richtlinie={report.is_richtlinie} />}
+          {activeTab === "risiken" && <RisikoTab matrix={report.risiko_matrix} />}
+          {activeTab === "todos" && <TodoTab todos={report.todo_liste} />}
+          {activeTab === "nis2check" && <NIS2Tab check={report.nis2_check} />}
+          {activeTab === "auditor" && <AuditorTab brief={report.auditor_brief} />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Tab Implementation Components ──
+
+function RichtlinieTab({ richtlinie }: { richtlinie: GeneratedReport["is_richtlinie"] }) {
+  return (
+    <Card className="glass-card overflow-hidden">
+      <CardHeader className="border-b border-border/50 p-8">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="bg-primary/20 p-3 rounded-xl border border-primary/30">
+              <FileText className="h-6 w-6 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-2xl font-black text-white">{richtlinie.titel}</CardTitle>
+              <p className="text-sm text-muted-foreground mt-1">Stamm-Dokument für die NIS2-Compliance</p>
+            </div>
+          </div>
+          <Badge className="bg-muted px-4 py-1.5 rounded-lg border-border">v{richtlinie.version}</Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="p-8 md:p-12">
+        <div className="prose prose-invert max-w-none">
+          {richtlinie.inhalt.split("\n").map((line, i) => {
+            if (line.startsWith("# ")) return <h1 key={i} className="text-4xl font-black mb-10 border-b border-border pb-4">{line.slice(2)}</h1>;
+            if (line.startsWith("## ")) return <h2 key={i} className="text-xl font-bold mt-12 mb-6 text-primary flex items-center gap-2"><div className="w-1.5 h-6 bg-primary rounded-full"/>{line.slice(3)}</h2>;
+            if (line.startsWith("- ")) return <li key={i} className="ml-6 text-muted-foreground mb-2 marker:text-primary">{line.slice(2)}</li>;
+            if (line.startsWith("---")) return <hr key={i} className="my-12 border-border/50" />;
+            if (line.trim() === "") return <div key={i} className="h-4" />;
+            return <p key={i} className="text-muted-foreground leading-loose text-lg">{line}</p>;
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function RisikoTab({ matrix }: { matrix: GeneratedReport["risiko_matrix"] }) {
+  const getRiskStatus = (val: number) => {
+    if (val >= 15) return "badge-error";
+    if (val >= 10) return "badge-warning";
+    return "badge-success";
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="glass-card p-8 rounded-3xl border-primary/20 flex flex-col md:flex-row gap-8 items-center">
+        <div className="bg-primary/10 p-6 rounded-2xl border border-primary/30 text-center min-w-[180px]">
+          <TrendingUp className="h-8 w-8 text-primary mx-auto mb-3" />
+          <div className="text-4xl font-black text-white">{matrix.gesamt_risiko_score.toFixed(1)}</div>
+          <div className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mt-1">Aggregiertes Risiko</div>
+        </div>
+        <div className="flex-1">
+          <h3 className="text-xl font-bold text-white mb-2">Risikoanalyse Zusammenfassung</h3>
+          <p className="text-muted-foreground leading-relaxed">{matrix.zusammenfassung}</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4">
+        {matrix.risiken.map((risk) => (
+          <div key={risk.id} className="glass-card p-6 md:p-8 rounded-3xl group">
+            <div className="flex flex-col md:flex-row items-start gap-6">
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-3 mb-4">
+                  <Badge variant="outline" className="font-mono text-[10px] px-2 py-0.5 border-border">{risk.id}</Badge>
+                  <span className={getRiskStatus(risk.risikowert)}>{risk.kategorie}</span>
+                  <Badge variant="secondary" className="text-[10px] border-border bg-muted/50">§30 REF: {risk.paragraph_30_bezug}</Badge>
+                </div>
+                <h4 className="text-2xl font-black text-white mb-4 group-hover:text-primary transition-colors">{risk.titel}</h4>
+                <p className="text-zinc-100 text-base leading-relaxed mb-6">{risk.beschreibung}</p>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="p-4 rounded-2xl bg-white/5 border border-border">
+                    <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60 mb-2 block">Wahrscheinlichkeit</span>
+                    <div className="flex items-center gap-3">
+                      <div className="flex gap-1">
+                        {[1,2,3,4,5].map(v => <div key={v} className={`w-2 h-4 rounded-sm ${v <= risk.wahrscheinlichkeit ? (risk.wahrscheinlichkeit >= 4 ? "bg-accent" : "bg-primary") : "bg-border/30"}`} />)}
+                      </div>
+                      <span className="text-white font-black">{risk.wahrscheinlichkeit}/5</span>
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-white/5 border border-border">
+                    <span className="text-[10px] uppercase tracking-widest font-bold text-muted-foreground/60 mb-2 block">Auswirkung</span>
+                    <div className="flex items-center gap-3">
+                      <div className="flex gap-1">
+                        {[1,2,3,4,5].map(v => <div key={v} className={`w-2 h-4 rounded-sm ${v <= risk.auswirkung ? (risk.auswirkung >= 4 ? "bg-accent" : "bg-primary") : "bg-border/30"}`} />)}
+                      </div>
+                      <span className="text-white font-black">{risk.auswirkung}/5</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="w-full md:w-[320px] p-6 rounded-3xl bg-primary/5 border border-primary/20 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <span className="text-xs font-bold uppercase tracking-widest text-primary">Maßnahmen</span>
+                    <Badge variant="outline" className="text-[9px] uppercase font-bold border-primary/30 text-primary/80">Aufwand: {risk.aufwand}</Badge>
+                  </div>
+                  <p className="text-sm text-white font-medium leading-relaxed">{risk.massnahme}</p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-primary/10 flex items-center justify-between text-[10px] font-bold text-primary/60 uppercase">
+                  <span>Score: {risk.risikowert}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TodoTab({ todos }: { todos: GeneratedReport["todo_liste"] }) {
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {[
+        { id: "sofort", title: "Prio 1: Sofort", items: todos.sofort, icon: <Zap className="text-accent" />, accent: "border-accent/30" },
+        { id: "bald", title: "Prio 2: Bald", items: todos.bald, icon: <Clock className="text-primary" />, accent: "border-primary/30" },
+        { id: "mittelfristig", title: "Prio 3: Strategisch", items: todos.mittelfristig, icon: <TrendingUp className="text-muted-foreground" />, accent: "border-border" },
+      ].map(sect => (
+        <div key={sect.id} className="space-y-4">
+          <h3 className="text-xl font-bold text-white flex items-center gap-3 p-2">
+            {sect.icon}
+            {sect.title}
+          </h3>
+          <div className="space-y-3">
+            {sect.items.map((todo, idx) => (
+              <div key={idx} className={`glass-card p-5 rounded-2xl border ${sect.accent} hover:scale-[1.02]`}>
+                <p className="text-white text-sm font-bold leading-relaxed mb-4">{todo.massnahme}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="text-[9px] border-border text-muted-foreground">{todo.zeitaufwand}</Badge>
+                  <Badge variant="outline" className="text-[9px] border-border text-muted-foreground">{todo.kosten}</Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NIS2Tab({ check }: { check: GeneratedReport["nis2_check"] }) {
+  return (
+    <div className="space-y-4">
+      <div className="grid grid-cols-3 gap-4 mb-8">
+        {[
+          { label: "Erfüllt", val: check.erfuellt, cls: "badge-success" },
+          { label: "Teilweise", val: check.teilweise, cls: "badge-warning" },
+          { label: "Kritisch Offen", val: check.nicht_erfuellt, cls: "badge-error" },
+        ].map(s => (
+          <div key={s.label} className="glass-card p-6 rounded-3xl text-center">
+            <div className="text-4xl font-black text-white mb-2">{s.val}</div>
+            <div className={s.cls}>{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {check.massnahmen.map(m => (
+          <div key={m.nr} className="glass-card p-6 rounded-3xl border-border/30 flex gap-4">
+            <div className="flex-none">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-black ${
+                m.status === "ERFÜLLT" ? "bg-success/20 text-success" : m.status === "TEILWEISE" ? "bg-warning/20 text-warning" : "bg-error/20 text-error"
+              }`}>
+                {m.nr}
+              </div>
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center justify-between mb-2">
+                <h4 className="text-white font-bold text-sm tracking-tight">{m.titel}</h4>
+                <div className="scale-75 origin-right">
+                  <span className={m.status === "ERFÜLLT" ? "badge-success" : m.status === "TEILWEISE" ? "badge-warning" : "badge-error"}>{m.status}</span>
+                </div>
+              </div>
+              <p className="text-zinc-100 text-xs font-medium leading-relaxed mb-4">{m.begruendung}</p>
+              {m.gap && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-[10px] text-red-300 mb-2 shadow-[0_0_15px_rgba(239,68,68,0.1)]"><span className="font-bold text-red-200">GAP:</span> {m.gap}</div>}
+              {m.quick_fix && <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.1)]"><span className="font-bold text-emerald-200">FIX:</span> {m.quick_fix}</div>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AuditorTab({ brief }: { brief: GeneratedReport["auditor_brief"] }) {
+  return (
+    <Card className="glass-card overflow-hidden">
+      <CardHeader className="bg-primary/10 border-b border-primary/20 p-8">
+        <div className="flex items-center gap-4">
+          <div className="bg-primary/20 p-4 rounded-2xl border border-primary/30">
+            <Briefcase className="h-8 w-8 text-primary" />
+          </div>
+          <div>
+            <CardTitle className="text-2xl font-black text-white uppercase tracking-tighter">Auditor-Briefing</CardTitle>
+            <p className="text-sm text-primary/80 font-medium">Argumentationshilfe & Pitch-Strategie</p>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="p-8 md:p-12">
+        <div className="prose prose-invert max-w-none prose-lg">
+          {brief.inhalt.split("\n").map((line, i) => {
+            if (line.startsWith("# ")) return <h1 key={i} className="text-4xl font-black mb-10 text-white">{line.slice(2)}</h1>;
+            if (line.startsWith("## ")) return <h2 key={i} className="text-xl font-bold mt-12 mb-6 text-primary flex items-center gap-2"><div className="w-5 h-1.5 bg-primary/40 rounded-full"/>{line.slice(3)}</h2>;
+            if (line.startsWith("**") && line.includes("**")) return <p key={i} className="font-bold text-white text-xl mb-4 pl-4 border-l-4 border-primary/50">{line.replace(/\*\*/g, "")}</p>;
+            if (line.match(/^\d+\./)) return <div key={i} className="bg-white/5 p-6 rounded-2xl mb-4 border border-border/50"><span className="text-primary font-black mr-3">{line.match(/^\d+/)?.[0]}.</span><span className="text-white font-medium">{line.replace(/^\d+\.\s/, "")}</span></div>;
+            if (line.startsWith("- ") || line.startsWith("→ ")) return <li key={i} className="ml-6 text-muted-foreground mb-3 list-none flex items-center gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary/60"/>{line.replace(/^[-→]\s/, "")}</li>;
+            if (line.startsWith("---")) return <hr key={i} className="my-16 border-border/50" />;
+            if (line.startsWith("*") && line.endsWith("*")) return <div key={i} className="p-6 rounded-3xl bg-primary/5 border border-primary/20 text-primary text-center italic font-medium my-8">{line.slice(1, -1)}</div>;
+            if (line.trim() === "") return null;
+            return <p key={i} className="text-muted-foreground leading-relaxed mb-6">{line}</p>;
+          })}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

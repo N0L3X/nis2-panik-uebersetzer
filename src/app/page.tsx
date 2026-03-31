@@ -1,65 +1,306 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useCallback, useMemo } from "react";
+import { LandingHero } from "@/components/landing-hero";
+import { QuickCheck } from "@/components/quick-check";
+import { BetroffenheitResult } from "@/components/betroffenheit-result";
+import { Fragebogen } from "@/components/fragebogen";
+import { ReportView } from "@/components/report-view";
+import { GeneratingView } from "@/components/generating-view";
+import { calculateRealRiskReport } from "@/lib/risk-engine";
+import { AppStep, QuickCheckAnswers, Betroffenheit, QuestionnaireAnswers, GeneratedReport } from "@/lib/types";
+import { berechneBetroffenheit } from "@/lib/betroffenheit";
+import { supabase } from "@/lib/supabase";
+import { useEffect } from "react";
+import { AuthModal } from "@/components/auth-modal";
+import { Pricing } from "@/components/pricing";
+import { Navbar } from "@/components/navbar";
+import { Dashboard } from "@/components/dashboard";
+import { Session } from "@supabase/supabase-js";
+import { Footer } from "@/components/footer";
 
 export default function Home() {
+  const [currentStep, setCurrentStep] = useState<AppStep>("landing");
+  const [quickCheckAnswers, setQuickCheckAnswers] = useState<Partial<QuickCheckAnswers>>({});
+  const [betroffenheit, setBetroffenheit] = useState<{
+    betroffenheit: Betroffenheit;
+    erklaerung: string;
+    details: string[];
+  } | null>(null);
+  const [questionnaireAnswers, setQuestionnaireAnswers] = useState<QuestionnaireAnswers>({});
+  const [report, setReport] = useState<GeneratedReport | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [quickCheckId, setQuickCheckId] = useState<string | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authView, setAuthView] = useState<"sign_in" | "sign_up">("sign_in");
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+
+  // Initialize Session
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      // Admin Bypass for direct testing
+      if (session?.user?.email === "admin@nis2-panik.de") {
+        setCurrentStep("dashboard");
+      }
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      // If we were waiting for auth to complete an action
+      if (session) {
+        if (pendingAction) {
+          pendingAction();
+          setPendingAction(null);
+        }
+        setIsAuthModalOpen(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
+  }, [pendingAction]);
+
+  // Handle local session id for anonymous leads
+  useEffect(() => {
+    let sId = localStorage.getItem("nis2_session_id");
+    if (!sId) {
+      sId = crypto.randomUUID();
+      localStorage.setItem("nis2_session_id", sId);
+    }
+    setSessionId(sId);
+  }, []);
+
+  const handleStartQuickCheck = useCallback(() => {
+    setCurrentStep("quick-check");
+  }, []);
+
+  const handleQuickCheckComplete = useCallback(async (answers: QuickCheckAnswers) => {
+    setQuickCheckAnswers(answers);
+    const result = berechneBetroffenheit(answers);
+    setBetroffenheit(result);
+    setCurrentStep("result-betroffenheit");
+
+    // Persist to Supabase
+    try {
+      const { data, error } = await supabase
+        .from("quick_checks")
+        .insert({
+          session_id: sessionId,
+          branche: answers.branche,
+          mitarbeiter: answers.mitarbeiter,
+          umsatz: answers.umsatz,
+          zulieferer_kritis: answers.zulieferer_kritis,
+          isb_vorhanden: answers.isb_vorhanden,
+          betroffenheit: result.betroffenheit,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+      if (data) setQuickCheckId(data.id);
+    } catch (err) {
+      console.error("Error saving quick check:", err);
+    }
+  }, [sessionId]);
+
+  const handleStartFragebogen = useCallback(() => {
+    if (!session) {
+      setPendingAction(() => () => setCurrentStep("fragebogen"));
+      setIsAuthModalOpen(true);
+    } else {
+      setCurrentStep("fragebogen");
+    }
+  }, [session]);
+
+  const handleFragebogenComplete = useCallback(async (allData: QuestionnaireAnswers) => {
+    setCurrentStep("generating");
+    
+    // Maintain the "Wow"-Effect but overlay it with the real AI call
+    const startTime = Date.now();
+
+    setQuestionnaireAnswers(allData);
+    const { name, email, company, ...answersOnly } = allData as any;
+
+    try {
+      // 1. Call the real AI Evaluation API (Gemini)
+      const aiResponse = await fetch("/api/generate-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          quickCheckAnswers: {
+            ...quickCheckAnswers,
+            firmenname: company || quickCheckAnswers.firmenname
+          },
+          betroffenheit: betroffenheit?.betroffenheit || "wichtig",
+          questionnaireAnswers: answersOnly,
+          sessionId,
+          userId: session?.user?.id
+        }),
+      });
+
+      if (!aiResponse.ok) throw new Error("AI Generation failed");
+      const generatedReport = await aiResponse.json();
+      
+      // Ensure the "Generating" animation shows for at least 3 seconds
+      const elapsed = Date.now() - startTime;
+      if (elapsed < 3000) {
+        await new Promise(resolve => setTimeout(resolve, 3000 - elapsed));
+      }
+
+      setReport(generatedReport);
+
+      // 2. Save lead info (Legacy/Backup - mostly handled by generate-report now but keep for lead table sync)
+      await fetch("/api/save-lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          leadInfo: { name, email, company },
+          quickCheckAnswers,
+          answers: answersOnly,
+          reportData: generatedReport,
+          idData: { 
+            sessionId, 
+            quickCheckId,
+            userId: session?.user?.id
+          }
+        }),
+      });
+
+      setCurrentStep("report");
+    } catch (err: any) {
+      console.error("Error in real AI report flow:", err);
+      // Fallback to local calculation if AI fails, so the user isn't stuck
+      const fallbackReport = calculateRealRiskReport(
+        quickCheckAnswers as QuickCheckAnswers,
+        betroffenheit?.betroffenheit || "wichtig",
+        answersOnly
+      );
+      setReport(fallbackReport);
+      setCurrentStep("report");
+    }
+  }, [sessionId, quickCheckId, quickCheckAnswers, betroffenheit, session]);
+
+  const handleBackToLanding = useCallback(() => {
+    setCurrentStep("landing");
+    setQuickCheckAnswers({});
+    setBetroffenheit(null);
+    setQuestionnaireAnswers({});
+    setReport(null);
+  }, []);
+
+  const handleOpenReportFromHistory = useCallback((savedResponse: any) => {
+    const mockReport = calculateRealRiskReport(
+      { 
+        branche: savedResponse.branche, 
+        firmenname: savedResponse.firmenname || "Ihr Unternehmen",
+        mitarbeiter: savedResponse.answers?.mitarbeiter || "50-149", 
+        umsatz: savedResponse.answers?.umsatz || "2-10mio", 
+        zulieferer_kritis: savedResponse.answers?.zulieferer_kritis || "nein", 
+        isb_vorhanden: savedResponse.answers?.isb_vorhanden || "nein"
+      },
+      savedResponse.betroffenheit || "wichtig", 
+      savedResponse.answers
+    );
+    setReport(mockReport);
+    setCurrentStep("report");
+  }, []);
+
+  const progress = useMemo(() => {
+    switch (currentStep) {
+      case "landing": return 0;
+      case "quick-check": return 20;
+      case "result-betroffenheit": return 35;
+      case "fragebogen": return 60;
+      case "generating": return 85;
+      case "report": return 100;
+      default: return 0;
+    }
+  }, [currentStep]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className="min-h-screen pb-20">
+      <Navbar 
+        session={session}
+        onLogin={() => {
+          setAuthView("sign_in");
+          setIsAuthModalOpen(true);
+        }}
+        onSignUp={() => {
+          setAuthView("sign_up");
+          setIsAuthModalOpen(true);
+        }}
+        onDashboard={() => setCurrentStep("dashboard")}
+        onHome={handleBackToLanding}
+      />
+
+      <AuthModal 
+        isOpen={isAuthModalOpen} 
+        onClose={() => setIsAuthModalOpen(false)} 
+        initialView={authView}
+      />
+
+      {currentStep !== "landing" && currentStep !== "dashboard" && (
+        <div className="fixed top-20 left-0 right-0 z-50 h-1 bg-muted">
+          <div
+            className="h-full gradient-accent transition-all duration-700 ease-out"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+      )}
+
+      <div className="pt-20">
+        {currentStep === "landing" && (
+          <>
+            <LandingHero onStart={handleStartQuickCheck} />
+            <Pricing />
+          </>
+        )}
+
+        {currentStep === "dashboard" && session && (
+          <Dashboard 
+            session={session}
+            onStartNew={handleStartQuickCheck}
+            onViewReport={handleOpenReportFromHistory}
+            onHome={handleBackToLanding}
+          />
+        )}
+
+        {currentStep === "quick-check" && (
+          <QuickCheck onComplete={handleQuickCheckComplete} />
+        )}
+
+      {currentStep === "result-betroffenheit" && betroffenheit && (
+        <BetroffenheitResult
+          result={betroffenheit}
+          quickCheckAnswers={quickCheckAnswers as QuickCheckAnswers}
+          onContinue={handleStartFragebogen}
+          onBack={handleBackToLanding}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+
+      {currentStep === "fragebogen" && (
+        <Fragebogen
+          branche={quickCheckAnswers.branche || "sonstiges"}
+          onComplete={handleFragebogenComplete}
+        />
+      )}
+
+      {currentStep === "generating" && (
+        <GeneratingView />
+      )}
+
+      {currentStep === "report" && report && (
+        <ReportView
+          report={report}
+          firmenname={quickCheckAnswers.firmenname}
+          onBack={session ? () => setCurrentStep("dashboard") : handleBackToLanding}
+        />
+      )}
+      </div>
+      <Footer />
+    </main>
   );
 }

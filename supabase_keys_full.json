@@ -1,0 +1,49 @@
+﻿{
+    "value":  [
+                  {
+                      "name":  "anon",
+                      "api_key":  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpc2VucWJ0dHppZHZiY25zaGhlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ2NTE1MjMsImV4cCI6MjA5MDIyNzUyM30.NXoYK8Z1b0-3K3ChlkmhwK5Xvm8qCqXCASVXUvLlg1s",
+                      "id":  "anon",
+                      "type":  "legacy",
+                      "hash":  "KUIJ5nIYVg5XC4Ih2_LzcpRVNkoV7pn6_YiH1aXHeSg",
+                      "prefix":  "NXoYK",
+                      "description":  "Legacy anon API key"
+                  },
+                  {
+                      "name":  "service_role",
+                      "api_key":  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpc2VucWJ0dHppZHZiY25zaGhlIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3NDY1MTUyMywiZXhwIjoyMDkwMjI3NTIzfQ.y2U9C39LHCOPbvH32_cCoPwOK_BJ8eyH7lnvStalSYs",
+                      "id":  "service_role",
+                      "type":  "legacy",
+                      "hash":  "KwrxXqswKDDKOcxn9Q-W0erJ4rbuEAEmY5GY9Cp2zSs",
+                      "prefix":  "y2U9C",
+                      "description":  "Legacy service_role API key"
+                  },
+                  {
+                      "id":  "b9982ede-e9f5-4d9c-9450-707a6aecfc1d",
+                      "name":  "default",
+                      "type":  "publishable",
+                      "api_key":  "sb_publishable_XCFqF80jaeaZnpNdZY3HLQ_XRZ1H_3s",
+                      "description":  null,
+                      "secret_jwt_template":  null,
+                      "hash":  "tAlvnGg0s7poE1OW3jP7j03Y0uIuzDuBs5RSMJcBpzs",
+                      "prefix":  "sb_publishable_XCFqF",
+                      "inserted_at":  "2026-03-27T22:45:23.37908+00:00",
+                      "updated_at":  "2026-03-27T22:45:23.37908+00:00"
+                  },
+                  {
+                      "id":  "7d246f7e-9687-4e5d-b50f-d07a80234123",
+                      "name":  "default",
+                      "type":  "secret",
+                      "api_key":  "sb_secret_YucpW··························",
+                      "description":  null,
+                      "secret_jwt_template":  {
+                                                  "role":  "service_role"
+                                              },
+                      "hash":  "ISk5qRj5CqWdHCrbVyQTOCcKxKPdONIBv-qXigBMd3U",
+                      "prefix":  "sb_secret_YucpW",
+                      "inserted_at":  "2026-03-27T22:45:23.37908+00:00",
+                      "updated_at":  "2026-03-27T22:45:23.37908+00:00"
+                  }
+              ],
+    "Count":  4
+}

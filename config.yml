@@ -1,0 +1,7 @@
+tunnel: b2720e16-8652-4e89-b521-3282322038b4
+credentials-file: C:\Users\n0l3x\.cloudflared\b2720e16-8652-4e89-b521-3282322038b4.json
+
+ingress:
+  - hostname: nis2uebersetzer.dc-infosec.de
+    service: http://127.0.0.1:3000
+  - service: http_status:404

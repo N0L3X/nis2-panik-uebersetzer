@@ -1,0 +1,3 @@
+module.exports=[30266,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(29916);a.n(d("[project]/nis2-panik-uebersetzer/node_modules/next/dist/client/components/builtin/global-error.js <module evaluation>"))},14193,(a,b,c)=>{let{createClientModuleProxy:d}=a.r(29916);a.n(d("[project]/nis2-panik-uebersetzer/node_modules/next/dist/client/components/builtin/global-error.js"))},28613,a=>{"use strict";a.i(30266);var b=a.i(14193);a.n(b)},86279,a=>{a.n(a.i(28613))}];
+
+//# sourceMappingURL=0myr_next_dist_client_components_builtin_global-error_0siii-7.js.map
