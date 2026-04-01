@@ -66,10 +66,9 @@ export function LandingHero({ onStart }: LandingHeroProps) {
             <span className="italic opacity-80">Rechtssicher. Automatisiert. Sofort verfügbar.</span>
           </motion.p>
 
-          {/* Main CTA */}
           <motion.div 
             custom={3} initial="hidden" animate="visible" variants={fadeIn}
-            className="flex flex-col sm:flex-row items-center gap-6 mb-24 w-full justify-center"
+            className="flex flex-col sm:flex-row items-center gap-6 mb-16 w-full justify-center"
           >
             <Button
               size="lg"
@@ -80,9 +79,14 @@ export function LandingHero({ onStart }: LandingHeroProps) {
               <Zap className="mr-2 h-6 w-6 fill-current animate-pulse" />
               Kostenlosen Check starten
             </Button>
-            <div className="flex items-center gap-2 text-muted-foreground/60 text-sm font-medium">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              100% DSGVO-konform
+            <div className="flex flex-col items-start gap-1">
+              <div className="flex items-center gap-2 text-muted-foreground/80 text-sm font-medium">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                100% DSGVO-konform
+              </div>
+              <p className="text-xs text-muted-foreground/60 max-w-[200px] text-left">
+                Sie erhalten den Report am Ende der Analyse bequem per E-Mail (*).
+              </p>
             </div>
           </motion.div>
 

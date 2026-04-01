@@ -40,8 +40,8 @@ export function berechneBetroffenheit(answers: QuickCheckAnswers): {
   if (istWesentlicherSektor && (maZahl >= 250 || umsatzMio >= 50)) {
     details.push("Ihre Branche zählt zu den Sektoren hoher Kritikalität (Anhang I NIS2UmsuCG).");
     details.push(`Mit ${mitarbeiter} Mitarbeitern und ca. ${umsatz} Umsatz überschreiten Sie die Schwellenwerte für wesentliche Einrichtungen.`);
-    details.push("Sie unterliegen der strengeren Aufsicht mit proaktiven Prüfungen durch das BSI.");
-    details.push("Bußgelder: bis zu 10 Mio. € oder 2% des weltweiten Jahresumsatzes.");
+    details.push("Als wesentliche Einrichtung unterliegen Sie der PROAKTIVEN Aufsicht (Regelmäßige, anlasslose Prüfungen durch das BSI).");
+    details.push("Bußgelder: bis zu 10 Mio. € oder 2% des weltweiten Jahresumsatzes (der jeweils höhere Betrag).");
     return {
       betroffenheit: "wesentlich",
       erklaerung: "Ihr Unternehmen ist mit hoher Wahrscheinlichkeit eine wesentliche Einrichtung nach NIS2.",
@@ -53,8 +53,8 @@ export function berechneBetroffenheit(answers: QuickCheckAnswers): {
   if (istNIS2Sektor && (maZahl >= 50 || umsatzMio >= 10)) {
     details.push(`Ihre Branche fällt unter die NIS2-regulierten Sektoren.`);
     details.push(`Mit ${mitarbeiter} Mitarbeitern und ca. ${umsatz} Umsatz erfüllen Sie die Schwellenwerte.`);
-    details.push("Sie gelten als wichtige Einrichtung – gleiche Maßnahmen-Pflichten, aber mildere Aufsicht.");
-    details.push("Bußgelder: bis zu 7 Mio. € oder 1,4% des weltweiten Jahresumsatzes.");
+    details.push("Als wichtige Einrichtung unterliegen Sie der REAKTIVEN Aufsicht (Prüfungen durch das BSI erfolgen erst nach einem Sicherheitsvorfall oder bei Beschwerden). Die zu ergreifenden Maßnahmen nach §30 sind jedoch identisch.");
+    details.push("Bußgelder: bis zu 7 Mio. € oder 1,4% des weltweiten Jahresumsatzes (der jeweils höhere Betrag).");
     return {
       betroffenheit: "wichtig",
       erklaerung: "Ihr Unternehmen ist mit hoher Wahrscheinlichkeit eine wichtige Einrichtung nach NIS2.",

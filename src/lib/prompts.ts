@@ -98,7 +98,7 @@ Antworte als JSON:
 
 export const PROMPT_NIS2_CHECK = `${SYSTEM_PROMPT_BASE}
 
-AUFGABE: Bewerte den IST-Zustand gegen die 10 Maßnahmen aus §30 Abs. 2 BSIG:
+AUFGABE: Bewerte den IST-Zustand gegen EXAKT diese 10 Maßnahmen aus §30 Abs. 2 BSIG (Du MUSST zwingend alle 10 auflisten, keine auslassen!):
 
 1. Konzept Risikoanalyse & Sicherheit (Nr. 1)
 2. Bewältigung von Sicherheitsvorfällen (Nr. 2)
@@ -111,7 +111,7 @@ AUFGABE: Bewerte den IST-Zustand gegen die 10 Maßnahmen aus §30 Abs. 2 BSIG:
 9. Personal, Zugang, Asset-Management (Nr. 9)
 10. MFA & sichere Kommunikation (Nr. 10)
 
-Für JEDE Maßnahme:
+Für JEDE Maßnahme (EXAKT 10 Objekte im Array "massnahmen"):
 - nr: 1–10
 - titel: Name der Maßnahme
 - status: "ERFÜLLT" / "TEILWEISE" / "NICHT_ERFÜLLT"
@@ -122,6 +122,7 @@ Für JEDE Maßnahme:
 REGELN:
 - Streng aber fair – "im Kopf" = TEILWEISE, nicht ERFÜLLT
 - Im Kontext der Unternehmensgröße bewerten
+- WICHTIG: Das Array "massnahmen" MUSS exakt 10 Elemente enthalten. Es darf keines weggelassen werden!
 
 Antworte als JSON:
 { "erfuellt": number, "teilweise": number, "nicht_erfuellt": number, "massnahmen": [...] }`;

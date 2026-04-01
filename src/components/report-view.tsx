@@ -29,13 +29,15 @@ interface ReportViewProps {
   onBack: () => void;
 }
 
-type ReportTab = "richtlinie" | "risiken" | "todos" | "nis2check" | "auditor";
+type ReportTab = "richtlinie" | "risiken" | "todos" | "nis2check" | "meldepflichten" | "gf_haftung" | "auditor";
 
 const TABS: { id: ReportTab; label: string; icon: any }[] = [
   { id: "richtlinie", label: "IS-Richtlinie", icon: <FileText className="h-4 w-4" /> },
   { id: "risiken", label: "Risiko-Matrix", icon: <AlertTriangle className="h-4 w-4" /> },
   { id: "todos", label: "To-Do-Liste", icon: <CheckCircle2 className="h-4 w-4" /> },
   { id: "nis2check", label: "§30-Check", icon: <Search className="h-4 w-4" /> },
+  { id: "meldepflichten", label: "§32 Meldepflichten", icon: <Clock className="h-4 w-4" /> },
+  { id: "gf_haftung", label: "§38 GF-Haftung", icon: <Briefcase className="h-4 w-4" /> },
   { id: "auditor", label: "Auditor-Brief", icon: <Briefcase className="h-4 w-4" /> },
 ];
 
@@ -75,9 +77,9 @@ export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
                     year: "numeric",
                   })}
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  NIS2-Vorgaben erfüllt
+                <div className={`flex items-center gap-1.5 ${report.nis2_check.nicht_erfuellt > 0 ? "text-error" : report.nis2_check.teilweise > 0 ? "text-warning" : "text-success"}`}>
+                  <ShieldCheck className="h-4 w-4" />
+                  {report.nis2_check.nicht_erfuellt > 0 ? "Kritischer Handlungsbedarf (NIS2)" : report.nis2_check.teilweise > 0 ? "Teilweise Handlungsbedarf" : "NIS2-Vorgaben erfüllt"}
                 </div>
               </div>
             </div>
@@ -151,6 +153,8 @@ export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
           {activeTab === "risiken" && <RisikoTab matrix={report.risiko_matrix} />}
           {activeTab === "todos" && <TodoTab todos={report.todo_liste} />}
           {activeTab === "nis2check" && <NIS2Tab check={report.nis2_check} />}
+          {activeTab === "meldepflichten" && <MeldepflichtenTab />}
+          {activeTab === "gf_haftung" && <GFHaftungTab />}
           {activeTab === "auditor" && <AuditorTab brief={report.auditor_brief} />}
         </div>
       </div>
@@ -207,10 +211,57 @@ function RisikoTab({ matrix }: { matrix: GeneratedReport["risiko_matrix"] }) {
           <TrendingUp className="h-8 w-8 text-primary mx-auto mb-3" />
           <div className="text-4xl font-black text-white">{matrix.gesamt_risiko_score.toFixed(1)}</div>
           <div className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mt-1">Aggregiertes Risiko</div>
+          <div className="text-[9px] text-muted-foreground/60 mt-1">Skala 1.0 - 25.0</div>
         </div>
         <div className="flex-1">
           <h3 className="text-xl font-bold text-white mb-2">Risikoanalyse Zusammenfassung</h3>
           <p className="text-muted-foreground leading-relaxed">{matrix.zusammenfassung}</p>
+        </div>
+      </div>
+
+      {/* Heatmap */}
+      <div className="glass-card p-8 rounded-3xl border-border/50">
+        <h3 className="text-xl font-bold text-white mb-6">Risiko-Heatmap (Auswirkung vs. Wahrscheinlichkeit)</h3>
+        <div className="relative w-full max-w-2xl mx-auto pl-8 pb-8">
+          {/* Y-Axis Label */}
+          <div className="absolute -left-4 top-1/2 -translate-y-1/2 -rotate-90 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            Auswirkung
+          </div>
+          {/* X-Axis Label */}
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            Wahrscheinlichkeit
+          </div>
+          
+          <div className="grid grid-cols-5 grid-rows-5 gap-1 aspect-square">
+            {[5, 4, 3, 2, 1].map((y) => (
+              [1, 2, 3, 4, 5].map((x) => {
+                const risks = matrix.risiken.filter(r => r.auswirkung === y && r.wahrscheinlichkeit === x);
+                // Color logic based on multiple (X*Y)
+                const val = x * y;
+                let bgClass = "bg-success/20 hover:bg-success/30 border-success/30";
+                if (val >= 15) bgClass = "bg-error/30 hover:bg-error/40 border-error/50";
+                else if (val >= 10) bgClass = "bg-warning/20 hover:bg-warning/30 border-warning/40";
+                else if (val >= 5) bgClass = "bg-primary/20 hover:bg-primary/30 border-primary/30";
+
+                return (
+                  <div key={`${x}-${y}`} className={`relative border rounded-lg transition-colors flex flex-wrap items-center justify-center p-1 gap-1 ${bgClass}`}>
+                    {risks.map(r => (
+                      <span key={r.id} className="text-[8px] font-mono text-white/90 bg-black/40 px-1 py-0.5 rounded leading-none" title={r.titel}>
+                        {r.id}
+                      </span>
+                    ))}
+                    {risks.length === 0 && <span className="text-white/10 text-[10px] opacity-0">+</span>}
+                  </div>
+                );
+              })
+            ))}
+          </div>
+          <div className="flex justify-between mt-2 px-2 text-[10px] text-muted-foreground/50 font-mono">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+          </div>
+          <div className="absolute left-6 top-0 bottom-8 flex flex-col justify-between py-2 text-[10px] text-muted-foreground/50 font-mono">
+            <span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+          </div>
         </div>
       </div>
 
@@ -364,15 +415,105 @@ function AuditorTab({ brief }: { brief: GeneratedReport["auditor_brief"] }) {
             if (line.startsWith("# ")) return <h1 key={i} className="text-4xl font-black mb-10 text-white">{line.slice(2)}</h1>;
             if (line.startsWith("## ")) return <h2 key={i} className="text-xl font-bold mt-12 mb-6 text-primary flex items-center gap-2"><div className="w-5 h-1.5 bg-primary/40 rounded-full"/>{line.slice(3)}</h2>;
             if (line.startsWith("**") && line.includes("**")) return <p key={i} className="font-bold text-white text-xl mb-4 pl-4 border-l-4 border-primary/50">{line.replace(/\*\*/g, "")}</p>;
-            if (line.match(/^\d+\./)) return <div key={i} className="bg-white/5 p-6 rounded-2xl mb-4 border border-border/50"><span className="text-primary font-black mr-3">{line.match(/^\d+/)?.[0]}.</span><span className="text-white font-medium">{line.replace(/^\d+\.\s/, "")}</span></div>;
-            if (line.startsWith("- ") || line.startsWith("→ ")) return <li key={i} className="ml-6 text-muted-foreground mb-3 list-none flex items-center gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary/60"/>{line.replace(/^[-→]\s/, "")}</li>;
+            if (line.match(/^\d+\./)) return <div key={i} className="bg-white/5 p-6 rounded-2xl mb-4 border border-border/50"><span className="text-primary font-black mr-3">{line.match(/^\d+/)?.[0]}.</span><span className="text-white font-medium">{line.replace(/^\d+\.\s/, "").replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-black">$1</strong>')}</span></div>;
+            if (line.startsWith("- ") || line.startsWith("→ ") || line.startsWith("* ")) return <li key={i} className="ml-6 text-muted-foreground mb-3 list-none flex items-center gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0"/><span dangerouslySetInnerHTML={{__html: line.replace(/^[-→*]\s/, "").replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')}} /></li>;
             if (line.startsWith("---")) return <hr key={i} className="my-16 border-border/50" />;
-            if (line.startsWith("*") && line.endsWith("*")) return <div key={i} className="p-6 rounded-3xl bg-primary/5 border border-primary/20 text-primary text-center italic font-medium my-8">{line.slice(1, -1)}</div>;
             if (line.trim() === "") return null;
-            return <p key={i} className="text-muted-foreground leading-relaxed mb-6">{line}</p>;
+            return <p key={i} className="text-muted-foreground leading-relaxed mb-6" dangerouslySetInnerHTML={{__html: line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')}}></p>;
           })}
         </div>
       </CardContent>
     </Card>
   );
 }
+
+function MeldepflichtenTab() {
+  return (
+    <div className="space-y-6">
+      <div className="glass-card p-8 rounded-3xl border-primary/20 flex flex-col md:flex-row gap-8 items-center">
+        <div className="bg-primary/10 p-6 rounded-2xl border border-primary/30 text-center min-w-[180px]">
+          <Clock className="h-8 w-8 text-primary mx-auto mb-3" />
+          <div className="text-3xl font-black text-white">§ 32</div>
+          <div className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mt-1">BSIG</div>
+        </div>
+        <div className="flex-1">
+          <h3 className="text-xl font-bold text-white mb-2">3-Stufige Meldepflicht bei Sicherheitsvorfällen</h3>
+          <p className="text-muted-foreground leading-relaxed">NIS2 schreibt extrem strenge Meldefristen für erhebliche Sicherheitsvorfälle vor. Ohne etablierten Notfallprozess ist die Einhaltung dieser Fristen unrealistisch und führt oft zu Bußgeldern.</p>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {[
+          { zeit: "Innerhalb 24 Stunden", art: "Frühwarnung", text: "Kurze Erstmeldung an das BSI: Handelt es sich mutmaßlich um einen rechtswidrigen oder böswilligen Angriff? Gibt es grenzüberschreitende Auswirkungen?", color: "border-error/30 bg-error/5", icon: <AlertTriangle className="text-error" /> },
+          { zeit: "Innerhalb 72 Stunden", art: "Meldung / Update", text: "Detaillierter Bericht, der erste Indikatoren zu Kompromittierungen (Indicators of Compromise, IoC) liefert, sowie das Ausmaß der Auswirkungen abschätzt.", color: "border-warning/30 bg-warning/5", icon: <ShieldCheck className="text-warning" /> },
+          { zeit: "Spätestens nach 1 Monat", art: "Abschlussbericht", text: "Umfassender Bericht über Fehlerquellen, Abhilfemaßnahmen (Root-Cause-Analysis) und strukturierte Aufarbeitung des Vorfalls.", color: "border-primary/30 bg-primary/5", icon: <FileText className="text-primary" /> }
+        ].map((phase, idx) => (
+          <div key={idx} className={`glass-card p-6 rounded-3xl border ${phase.color}`}>
+            <div className="mb-4">
+              {phase.icon}
+            </div>
+            <div className="text-sm font-bold uppercase tracking-widest text-muted-foreground mb-1">{phase.zeit}</div>
+            <h4 className="text-xl font-black text-white mb-4">{phase.art}</h4>
+            <p className="text-muted-foreground leading-relaxed text-sm">{phase.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GFHaftungTab() {
+  return (
+    <div className="space-y-6">
+      <div className="glass-card p-8 rounded-3xl border-error/20 flex flex-col md:flex-row gap-8 items-center bg-error/5">
+        <div className="bg-error/10 p-6 rounded-2xl border border-error/30 text-center min-w-[180px]">
+          <Briefcase className="h-8 w-8 text-error mx-auto mb-3" />
+          <div className="text-3xl font-black text-white">§ 38</div>
+          <div className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold mt-1">BSIG</div>
+        </div>
+        <div className="flex-1">
+          <h3 className="text-xl font-bold text-white mb-2">Persönliche Haftung der Geschäftsleitung</h3>
+          <p className="text-muted-foreground/80 leading-relaxed text-sm">Geschäftsleiter (Vorstand, Geschäftsführer) müssen die Maßnahmen zum Risikomanagement <strong className="text-white">billigen, aktiv überwachen</strong> und dafür regelmäßige Schulungen absolvieren. Die Delegation der Verantwortung an die IT-Abteilung schützt nicht vor rechtlichen Konsequenzen.</p>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="glass-card p-6 rounded-3xl border border-border/50">
+          <h4 className="text-white font-bold mb-4 flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-warning"/> Direkte Haftungsrisiken</h4>
+          <ul className="space-y-3">
+            <li className="flex items-start gap-3">
+              <div className="w-1.5 h-1.5 rounded-full bg-warning mt-2 flex-shrink-0"/>
+              <span className="text-muted-foreground text-sm">Die Geschäftsleitung haftet der Einrichtung gegenüber für Schäden, die durch das Unterlassen der Pflichten entstehen.</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <div className="w-1.5 h-1.5 rounded-full bg-warning mt-2 flex-shrink-0"/>
+              <span className="text-muted-foreground text-sm">Ein Verzicht der Einrichtung auf Ersatzansprüche gegenüber der Geschäftsleitung ist <strong>rechtlich unwirksam</strong> (außer bei Insolvenz).</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <div className="w-1.5 h-1.5 rounded-full bg-warning mt-2 flex-shrink-0"/>
+              <span className="text-muted-foreground text-sm">Versicherungen (D&O-Policen) schließen grob fahrlässige Pflichtverletzungen meist explizit aus.</span>
+            </li>
+          </ul>
+        </div>
+        <div className="glass-card p-6 rounded-3xl border border-border/50">
+          <h4 className="text-white font-bold mb-4 flex items-center gap-2"><CheckCircle2 className="h-5 w-5 text-success"/> Schutzmaßnahmen</h4>
+          <ul className="space-y-3">
+            <li className="flex items-start gap-3">
+              <div className="w-1.5 h-1.5 rounded-full bg-success mt-2 flex-shrink-0"/>
+              <span className="text-muted-foreground text-sm">Implementierung eines dokumentierten, fortlaufenden Informationssicherheits-Managements (ISMS).</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <div className="w-1.5 h-1.5 rounded-full bg-success mt-2 flex-shrink-0"/>
+              <span className="text-muted-foreground text-sm">Persönliche Teilnahme an dedizierten Cyber-Security-Trainings für Führungskräfte (nachweisbar).</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <div className="w-1.5 h-1.5 rounded-full bg-success mt-2 flex-shrink-0"/>
+              <span className="text-muted-foreground text-sm">Regelmäßiges Reporting der IT-Sicherheitsverantwortlichen direkt an die Geschäftsführung (mind. vierteljährlich).</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  );
+}
+

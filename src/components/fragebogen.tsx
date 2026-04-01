@@ -118,8 +118,10 @@ export function Fragebogen({ branche, onComplete }: FragebogenProps) {
     setShowFollowup(null);
     if (currentIndex < activeQuestions.length - 1) {
       setCurrentIndex((prev) => prev + 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setIsLeadFormActive(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [currentIndex, activeQuestions.length]);
 
@@ -137,6 +139,7 @@ export function Fragebogen({ branche, onComplete }: FragebogenProps) {
     setShowFollowup(null);
     if (currentIndex > 0) {
       setCurrentIndex((prev) => prev - 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }, [currentIndex]);
 
@@ -308,7 +311,7 @@ export function Fragebogen({ branche, onComplete }: FragebogenProps) {
           <CardHeader className="pb-4">
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="outline" className="text-xs">
-                {currentQuestion.id}
+                Frage {currentIndex + 1}
               </Badge>
               {currentQuestion.paragraph30 && (
                 <Badge variant="secondary" className="text-xs">
