@@ -55,8 +55,9 @@ export default function DatenschutzPage() {
                   </p>
                   <p>
                     <strong>Verantwortliche Stelle:</strong> <br />
-                    NIS2-Panik-Übersetzer GmbH <br />
-                    E-Mail: datenschutz@nis2-panik.de
+                    Deniz Ceylan — DC INFOSEC <br />
+                    Robertstraße 30, 44809 Bochum <br />
+                    E-Mail: admin@dc-infosec.de
                   </p>
                 </div>
               </section>

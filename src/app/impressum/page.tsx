@@ -47,10 +47,11 @@ export default function ImpressumPage() {
                 <h2 className="text-primary font-bold uppercase tracking-widest text-sm mb-6 flex items-center gap-2">
                   <MapPin className="h-4 w-4" /> Angaben gemäß § 5 TMG
                 </h2>
-                <div className="text-muted-foreground leading-relaxed text-lg italic">
-                  NIS2-Panik-Übersetzer GmbH (i.Gr.) <br />
-                  Musterstraße 123 <br />
-                  10115 Berlin <br />
+                <div className="text-muted-foreground leading-relaxed text-lg">
+                  Deniz Ceylan <br />
+                  DC INFOSEC <br />
+                  Robertstraße 30 <br />
+                  44809 Bochum <br />
                   Deutschland
                 </div>
               </section>
@@ -61,7 +62,7 @@ export default function ImpressumPage() {
                   <Shield className="h-4 w-4" /> Vertreten durch
                 </h2>
                 <div className="text-muted-foreground leading-relaxed text-lg">
-                  Max Mustermann (Geschäftsführer)
+                  Deniz Ceylan (Inhaber)
                 </div>
               </section>
 
@@ -73,38 +74,40 @@ export default function ImpressumPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-muted-foreground">
                   <div className="flex items-center gap-3 p-4 rounded-xl bg-white/5 border border-white/5">
                     <Phone className="h-5 w-5 text-primary" />
-                    <span>+49 (0) 30 12345678</span>
+                    <span>Auf Anfrage</span>
                   </div>
                   <div className="flex items-center gap-3 p-4 rounded-xl bg-white/5 border border-white/5">
                     <Mail className="h-5 w-5 text-primary" />
-                    <span>hallo@nis2-panik.de</span>
+                    <span>admin@dc-infosec.de</span>
                   </div>
-                </div>
-              </section>
-
-              {/* Register */}
-              <section>
-                <h2 className="text-primary font-bold uppercase tracking-widest text-sm mb-6 flex items-center gap-2">
-                  <Building2 className="h-4 w-4" /> Registereintrag
-                </h2>
-                <div className="text-muted-foreground leading-relaxed">
-                  Eintragung im Handelsregister. <br />
-                  Registergericht: Amtsgericht Berlin (Charlottenburg) <br />
-                  Registernummer: HRB 123456 B
                 </div>
               </section>
 
               {/* USt-ID */}
               <section>
-                <h2 className="text-primary font-bold uppercase tracking-widest text-sm mb-6">Umsatzsteuer-ID</h2>
+                <h2 className="text-primary font-bold uppercase tracking-widest text-sm mb-6 flex items-center gap-2">
+                  <Building2 className="h-4 w-4" /> Umsatzsteuer
+                </h2>
                 <div className="text-muted-foreground leading-relaxed">
-                  Umsatzsteuer-Identifikationsnummer gemäß § 27 a Umsatzsteuergesetz: <br />
-                  DE123456789
+                  Kleinunternehmer gemäß § 19 UStG. <br />
+                  Es wird keine Umsatzsteuer ausgewiesen.
+                </div>
+              </section>
+
+              {/* Streitschlichtung */}
+              <section>
+                <h2 className="text-primary font-bold uppercase tracking-widest text-sm mb-6">Streitschlichtung</h2>
+                <div className="text-muted-foreground leading-relaxed">
+                  Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: {" "}
+                  <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    https://ec.europa.eu/consumers/odr/
+                  </a>. <br />
+                  Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
                 </div>
               </section>
 
               <div className="mt-20 pt-10 border-t border-white/5 text-[10px] text-muted-foreground/50 uppercase tracking-widest text-center">
-                Quelle: Erstellt mit dem Impressum-Generator von eRecht24. (Platzhalter)
+                Stand: April 2026.
               </div>
             </div>
           </motion.div>

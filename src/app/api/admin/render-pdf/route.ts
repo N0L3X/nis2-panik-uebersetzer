@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     const { report, firmenname, secret } = await req.json();
 
     // 1. Validation
-    if (secret !== process.env.ADMIN_SECRET && secret !== "nis2-admin-bf2e8c9d42") {
+    if (!process.env.ADMIN_SECRET || secret !== process.env.ADMIN_SECRET) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
