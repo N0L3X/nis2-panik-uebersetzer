@@ -58,6 +58,25 @@ export function Dashboard({ session, onStartNew, onViewReport, onHome }: Dashboa
     fetchProfile();
   }, [session.user.id]);
 
+  const handleBillingPortal = async () => {
+    try {
+      toast.loading("Weiterleitung zu Stripe...");
+      const res = await fetch("/api/billing-portal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: session.user.id }),
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else {
+        toast.error(data.error || "Fehler beim Öffnen des Kundenportals.");
+      }
+    } catch {
+      toast.error("Verbindungsfehler. Bitte erneut versuchen.");
+    }
+  };
+
   const handleCancelSubscription = () => {
     toast.info("Kündigung vorgemerkt", {
       description: "Unser Support wird Sie in Kürze kontaktieren, um den Prozess abzuschließen.",
@@ -307,7 +326,7 @@ export function Dashboard({ session, onStartNew, onViewReport, onHome }: Dashboa
 
         {/* Account Settings Shortcut */}
         <div className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6 opacity-60 grayscale hover:grayscale-0 hover:opacity-100 transition-all">
-            <div className="glass-card p-6 border-white/10 flex items-center justify-between cursor-pointer group">
+            <div onClick={handleBillingPortal} className="glass-card p-6 border-white/10 flex items-center justify-between cursor-pointer group">
                 <div className="flex items-center gap-4">
                     <CreditCard className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                     <span className="text-xs font-bold uppercase tracking-widest text-white">Stripe Abrechnung verwalten</span>
