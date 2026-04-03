@@ -2,10 +2,10 @@
 # Active Task: Technischer Code-Audit + GitHub Setup
 
 ## Aufgabenplan (2026-04-03)
-1. [IN PROGRESS] Technischer Code-Audit (Funktionalität prüfen)
-2. [IN PROGRESS] Gemini API Key testen
-3. [PENDING] PDF-Export Verbesserungen
-4. [PENDING] GitHub Repo aufsetzen mit Changelogs
+1. [DONE] Technischer Code-Audit (Funktionalität prüfen)
+2. [DONE] Gemini API Key testen — funktioniert, Modelle bis 3.1 verfügbar
+3. [DONE] 6 Code-Fixes implementiert (Tier-Match, Gemini 2.5, History, Score, Shared Lib, PDF)
+4. [DONE] GitHub Repo aufsetzen — github.com/N0L3X/nis2-panik-uebersetzer (private)
 5. [PENDING] Cloudflare Tunnel aktivieren
 
 ## Vorherige Session (2026-04-02)

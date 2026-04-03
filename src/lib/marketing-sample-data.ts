@@ -3,9 +3,9 @@ import { GeneratedReport } from "./types";
 export const marketingSampleReport: GeneratedReport = {
   meta: {
     generiert_am: new Date().toISOString(),
-    tool_version: "3.0-McKinsey-Elite-Edition",
+    tool_version: "3.0-Elite-DeepAudit",
     betroffenheit: "wesentlich",
-    branche: "Präzisionsfertigung & Automotive",
+    branche: "produktion",
     disclaimer: "DIESER MUSTERBERICHT DIENT AUSSCHLIESSLICH ZU DEMONSTRATIONSZWECKEN. ALLE DATEN SIND FIKTIV."
   },
   is_richtlinie: {
@@ -111,6 +111,76 @@ Verstöße gegen diese Richtlinie werden disziplinarisch geahndet. Die Richtlini
         paragraph_30_bezug: "Art. 21 Abs. 2 lit. h NIS2",
         massnahme: "Vierteljährliche Security-Awareness-Trainings.",
         aufwand: "GERING"
+      },
+      {
+        id: "R-06",
+        titel: "Fehlende Verschlüsselung sensibler Konstruktionsdaten",
+        beschreibung: "CAD-Dateien und Fertigungszeichnungen werden unverschlüsselt auf Netzlaufwerken gespeichert und per E-Mail an Kunden versendet.",
+        wahrscheinlichkeit: 3,
+        wahrscheinlichkeit_begruendung: "Industriespionage in der Automobilbranche ist ein bekanntes Risiko.",
+        auswirkung: 4,
+        auswirkung_begruendung: "Verlust von geistigem Eigentum und Wettbewerbsvorteilen.",
+        risikowert: 12,
+        kategorie: "HOCH",
+        paragraph_30_bezug: "Art. 21 Abs. 2 lit. e NIS2",
+        massnahme: "Einführung von Data-at-Rest- und Data-in-Transit-Verschlüsselung (AES-256).",
+        aufwand: "MITTEL"
+      },
+      {
+        id: "R-07",
+        titel: "Kein zentrales Logging und Monitoring",
+        beschreibung: "Sicherheitsrelevante Ereignisse werden nicht zentral erfasst. Angriffe bleiben unerkannt, bis physische Auswirkungen sichtbar werden.",
+        wahrscheinlichkeit: 4,
+        wahrscheinlichkeit_begruendung: "Ohne SIEM-System ist die mittlere Erkennungszeit (MTTD) auf Wochen geschätzt.",
+        auswirkung: 4,
+        auswirkung_begruendung: "Langfristige Kompromittierung ohne Erkennung ermöglicht maximale Schadensentfaltung.",
+        risikowert: 16,
+        kategorie: "KRITISCH",
+        paragraph_30_bezug: "Art. 21 Abs. 2 lit. b NIS2",
+        massnahme: "Aufbau eines zentralen SIEM-Systems mit automatisierter Alarmierung.",
+        aufwand: "HOCH"
+      },
+      {
+        id: "R-08",
+        titel: "Ungesicherte Fernwartungszugänge für Maschinenlieferanten",
+        beschreibung: "Externe Servicetechniker greifen per TeamViewer und dauerhaft offenen VPN-Tunneln auf CNC- und SPS-Steuerungen zu.",
+        wahrscheinlichkeit: 4,
+        wahrscheinlichkeit_begruendung: "Permanente Zugänge ohne Sitzungsbegrenzung oder Protokollierung aktiv.",
+        auswirkung: 5,
+        auswirkung_begruendung: "Direkter Zugriff auf Produktionssteuerung kann physische Schäden verursachen.",
+        risikowert: 20,
+        kategorie: "KRITISCH",
+        paragraph_30_bezug: "Art. 21 Abs. 2 lit. i NIS2",
+        massnahme: "Einführung einer Privileged Access Management (PAM)-Lösung mit Session-Recording.",
+        aufwand: "HOCH"
+      },
+      {
+        id: "R-09",
+        titel: "Fehlender Business-Continuity-Plan für IT-Ausfall",
+        beschreibung: "Es existiert kein dokumentierter Notfallplan für den Ausfall zentraler IT-Systeme (ERP, MES). Manuelle Rückfallprozesse sind nicht definiert.",
+        wahrscheinlichkeit: 3,
+        wahrscheinlichkeit_begruendung: "Komplexität der IT-Abhängigkeiten steigt, ohne dass Wiederanlaufpläne aktualisiert werden.",
+        auswirkung: 5,
+        auswirkung_begruendung: "Produktionsstillstand über mehrere Tage bei gleichzeitigem Verlust der Auftragssteuerung.",
+        risikowert: 15,
+        kategorie: "KRITISCH",
+        paragraph_30_bezug: "Art. 21 Abs. 2 lit. c NIS2",
+        massnahme: "Erstellung und regelmäßige Übung eines IT-Notfallhandbuchs (BCM).",
+        aufwand: "MITTEL"
+      },
+      {
+        id: "R-10",
+        titel: "Veraltete Firmware auf SPS- und IoT-Geräten",
+        beschreibung: "Speicherprogrammierbare Steuerungen und IoT-Sensoren in der Fertigung laufen mit Firmware-Versionen, die seit über 3 Jahren kein Update erhalten haben.",
+        wahrscheinlichkeit: 3,
+        wahrscheinlichkeit_begruendung: "Bekannte CVEs für eingesetzte Siemens S7- und Beckhoff-Controller sind öffentlich verfügbar.",
+        auswirkung: 4,
+        auswirkung_begruendung: "Manipulation von Fertigungsparametern kann zu Qualitätsproblemen und Rückrufaktionen führen.",
+        risikowert: 12,
+        kategorie: "HOCH",
+        paragraph_30_bezug: "Art. 21 Abs. 2 lit. a NIS2",
+        massnahme: "Erstellung eines OT-Patch-Kalenders mit geplanten Wartungsfenstern.",
+        aufwand: "MITTEL"
       }
     ]
   },
@@ -222,6 +292,54 @@ Verstöße gegen diese Richtlinie werden disziplinarisch geahndet. Die Richtlini
         begruendung: "Risiken durch Zulieferer werden derzeit vollständig ignoriert.",
         gap: "Keine Sicherheits-SLA in Zuliefererverträgen.",
         quick_fix: "Anpassung der Standard-Einkaufsbedingungen um IT-Sicherheitsklauseln."
+      },
+      {
+        nr: 5,
+        titel: "Kryptografie und Verschlüsselung",
+        status: "NICHT_ERFÜLLT",
+        begruendung: "Weder Datenübertragungen noch gespeicherte Konstruktionsdaten sind verschlüsselt.",
+        gap: "Kein Verschlüsselungskonzept vorhanden, E-Mail-Verkehr erfolgt unverschlüsselt.",
+        quick_fix: "Aktivierung von TLS 1.3 auf allen externen Schnittstellen und E-Mail-Gateways."
+      },
+      {
+        nr: 6,
+        titel: "Zugriffskontrolle und Asset-Management",
+        status: "TEILWEISE",
+        begruendung: "Active Directory ist vorhanden, jedoch fehlen rollenbasierte Zugriffskonzepte und eine vollständige Asset-Inventarisierung.",
+        gap: "Kein zentrales Asset-Register, keine regelmäßige Überprüfung von Berechtigungen.",
+        quick_fix: "Erstellung eines Asset-Inventars und Einführung von quartalsweisen Berechtigungsreviews."
+      },
+      {
+        nr: 7,
+        titel: "Multi-Faktor-Authentifizierung (MFA)",
+        status: "NICHT_ERFÜLLT",
+        begruendung: "MFA ist weder für VPN-Zugänge noch für Cloud-Dienste implementiert.",
+        gap: "Sämtliche Remote-Zugänge sind nur passwortgeschützt.",
+        quick_fix: "Sofortige Aktivierung von TOTP-basierter MFA für alle VPN- und Cloud-Zugänge."
+      },
+      {
+        nr: 8,
+        titel: "Cyberhygiene und Schulungen",
+        status: "TEILWEISE",
+        begruendung: "Es finden sporadische Schulungen statt, jedoch ohne festen Turnus oder Erfolgskontrolle.",
+        gap: "Kein strukturiertes Awareness-Programm, keine Phishing-Simulationen.",
+        quick_fix: "Einführung eines quartalsweisen Awareness-Programms mit Phishing-Simulationen."
+      },
+      {
+        nr: 9,
+        titel: "Meldepflichten und Kommunikation",
+        status: "NICHT_ERFÜLLT",
+        begruendung: "Es gibt keinen definierten Meldeprozess für Sicherheitsvorfälle an das BSI.",
+        gap: "Weder Meldefristen noch Verantwortlichkeiten sind dokumentiert.",
+        quick_fix: "Benennung eines Meldeverantwortlichen und Dokumentation der BSI-Meldefristen (24h/72h)."
+      },
+      {
+        nr: 10,
+        titel: "Einsatz von Netz- und Informationssystemen",
+        status: "TEILWEISE",
+        begruendung: "Grundlegende Netzwerkinfrastruktur ist vorhanden, jedoch ohne Segmentierung oder Monitoring.",
+        gap: "Kein SIEM-System, keine Anomalieerkennung, kein zentrales Log-Management.",
+        quick_fix: "Einrichtung eines zentralen Syslog-Servers als erste Stufe zum SIEM-Aufbau."
       }
     ]
   },
@@ -241,6 +359,6 @@ Nach NIS2 (§30 BSIG-neu) sind Sie als Geschäftsführende Gesellschafter persö
 Wir raten dringend zur sofortigen Umsetzung der im Anhang gelisteten Quick-Wins, insbesondere der Einführung der MFA für alle Fernwartungs-Schnittstellen.
 
 Mit freundlichen Grüßen,
-Das Security-Board Auditor-Team`
+Dieser Bericht wurde vom Zertifizierten Security-Board unter fachlicher Aufsicht eines IHK zertifizierten Cybersecurity Advisors erstellt.`
   }
 };
