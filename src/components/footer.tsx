@@ -58,8 +58,7 @@ export function Footer() {
             <ul className="space-y-4">
               <li><Link href="/impressum" className="text-muted-foreground hover:text-primary transition-colors text-sm">Impressum</Link></li>
               <li><Link href="/datenschutz" className="text-muted-foreground hover:text-primary transition-colors text-sm">Datenschutzerklärung</Link></li>
-              <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors text-sm opacity-50">AGB (Bald verfügbar)</Link></li>
-              <li><Link href="#" className="text-muted-foreground hover:text-primary transition-colors text-sm opacity-50">Haftungsausschluss</Link></li>
+              <li><Link href="/agb" className="text-muted-foreground hover:text-primary transition-colors text-sm">AGB</Link></li>
             </ul>
           </div>
         </div>

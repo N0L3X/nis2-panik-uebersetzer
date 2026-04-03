@@ -51,7 +51,7 @@ Verstöße gegen diese Richtlinie werden disziplinarisch geahndet. Die Richtlini
         auswirkung: 5,
         auswirkung_begruendung: "Vollständige Datenexfiltration und Ransomware-Verschlüsselung.",
         risikowert: 25,
-        kategorie: "EXISTENZIELL",
+        kategorie: "KRITISCH",
         paragraph_30_bezug: "Art. 21 Abs. 2 lit. i NIS2",
         massnahme: "Rollout von Hardware-Tokens (YubiKey) für administrative Konten.",
         aufwand: "MITTEL"
