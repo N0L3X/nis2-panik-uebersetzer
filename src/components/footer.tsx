@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Shield, Lock, Mail, Globe, ExternalLink, Award, FileText, CheckCircle2 } from "lucide-react";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
@@ -29,7 +30,7 @@ export function Footer() {
               automatisierte Compliance-Abläufe. Entwickelt für deutsche Unternehmen, 
               die Sicherheit ohne Bürokratie-Wahnsinn wollen.
             </p>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
                 <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">DSGVO Konform</span>
@@ -37,6 +38,22 @@ export function Footer() {
               <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
                 <Lock className="h-4 w-4 text-primary" />
                 <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">SSL Verschlüsselt</span>
+              </div>
+              <div className="flex items-center gap-3 px-3 py-1.5 rounded-lg bg-white/5 border border-white/10">
+                <a 
+                  href="https://badges.ihk-kompetenz.plus/assertion/d31c56f7-f129-491f-8996-f224433fe8b9?id=U2FsdGVkX18aN%207%20hgwRtHCHgAGjRdEATcyINjok5blWnjrN5WWRVxSxvxn1Jrk9" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="relative h-5 w-10 block hover:scale-110 transition-transform"
+                >
+                  <Image 
+                    src="/ihk-badge.png" 
+                    alt="IHK Cybersecurity Advisor" 
+                    fill 
+                    className="object-contain grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all"
+                  />
+                </a>
+                <span className="text-[10px] font-bold text-white/50 uppercase tracking-widest">IHK Cyber Advisor</span>
               </div>
             </div>
           </div>
@@ -78,8 +95,23 @@ export function Footer() {
               < Globe className="h-3 w-3" />
               Deutsch (DE)
             </div>
-            <div className="flex items-center gap-2 text-muted-foreground/60 text-[10px] font-bold uppercase tracking-widest">
-              HOSTED IN GERMANY
+            <div className="flex items-center gap-4">
+              <a 
+                href="https://badges.ihk-kompetenz.plus/assertion/d31c56f7-f129-491f-8996-f224433fe8b9?id=U2FsdGVkX18aN%207%20hgwRtHCHgAGjRdEATcyINjok5blWnjrN5WWRVxSxvxn1Jrk9" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="relative h-6 w-12 grayscale opacity-40 hover:opacity-100 hover:grayscale-0 transition-all"
+              >
+                <Image 
+                  src="/ihk-badge.png" 
+                  alt="IHK" 
+                  fill 
+                  className="object-contain"
+                />
+              </a>
+              <div className="text-muted-foreground/60 text-[10px] font-bold uppercase tracking-widest">
+                HOSTED IN GERMANY
+              </div>
             </div>
           </div>
         </div>

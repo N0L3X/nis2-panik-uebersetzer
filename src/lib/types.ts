@@ -124,6 +124,7 @@ export interface GeneratedReport {
     contact_email?: string;
     pdf_exported?: boolean;
     pdf_url?: string;
+    tier?: string;
   };
   is_richtlinie: {
     titel: string;

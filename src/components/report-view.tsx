@@ -19,17 +19,27 @@ import {
   TrendingUp,
   Clock,
   ExternalLink,
-  Zap
+  Zap,
+  Award,
+  Globe,
+  Lock
 } from "lucide-react";
-import { generateReportPDF } from "@/lib/pdf-generator";
+import { generateReportPDF, generateReportHTML } from "@/lib/pdf-generator";
+import { ComplianceCertificate } from "@/components/compliance-certificate";
+
+import { toast } from "sonner";
+import { Session } from "@supabase/supabase-js";
+import Image from "next/image";
 
 interface ReportViewProps {
   report: GeneratedReport;
   firmenname?: string;
+  session?: Session | null;
+  onLogin?: () => void;
   onBack: () => void;
 }
 
-type ReportTab = "richtlinie" | "risiken" | "todos" | "nis2check" | "meldepflichten" | "gf_haftung" | "auditor";
+type ReportTab = "richtlinie" | "risiken" | "todos" | "nis2check" | "meldepflichten" | "gf_haftung" | "auditor" | "zertifikat";
 
 const TABS: { id: ReportTab; label: string; icon: any }[] = [
   { id: "richtlinie", label: "IS-Richtlinie", icon: <FileText className="h-4 w-4" /> },
@@ -39,9 +49,10 @@ const TABS: { id: ReportTab; label: string; icon: any }[] = [
   { id: "meldepflichten", label: "§32 Meldepflichten", icon: <Clock className="h-4 w-4" /> },
   { id: "gf_haftung", label: "§38 GF-Haftung", icon: <Briefcase className="h-4 w-4" /> },
   { id: "auditor", label: "Auditor-Brief", icon: <Briefcase className="h-4 w-4" /> },
+  { id: "zertifikat", label: "🏆 Zertifikat", icon: <Award className="h-4 w-4 text-yellow-400" /> },
 ];
 
-export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
+export function ReportView({ report, firmenname, session, onLogin, onBack }: ReportViewProps) {
   const [activeTab, setActiveTab] = useState<ReportTab>("richtlinie");
 
   return (
@@ -59,11 +70,28 @@ export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
                 className="text-muted-foreground hover:text-white mb-6 -ml-3 group"
               >
                 <ChevronLeft className="mr-2 h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-                Neuer Check
+                {session ? "Zum Dashboard" : "Neuer Check"}
               </Button>
               <div className="flex items-center gap-3 mb-3">
                 <Badge className="badge-success">Audit-Fertig</Badge>
                 <span className="text-xs font-mono text-muted-foreground uppercase tracking-widest">Version {report.meta.tool_version}</span>
+                <Separator orientation="vertical" className="h-4 bg-border/50" />
+                <a 
+                  href="https://badges.ihk-kompetenz.plus/assertion/d31c56f7-f129-491f-8996-f224433fe8b9?id=U2FsdGVkX18aN%207%20hgwRtHCHgAGjRdEATcyINjok5blWnjrN5WWRVxSxvxn1Jrk9" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
+                >
+                  <div className="relative h-5 w-10">
+                    <Image 
+                      src="/ihk-badge.png" 
+                      alt="IHK" 
+                      fill 
+                      className="object-contain"
+                    />
+                  </div>
+                  <span className="text-[10px] font-bold text-primary uppercase tracking-tighter">IHK Cyber Advisor</span>
+                </a>
               </div>
               <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-white">
                 {firmenname ? `${firmenname} • Report` : "Compliance Report"}
@@ -84,9 +112,56 @@ export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
               </div>
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              {!session && (
+                <Button 
+                  onClick={onLogin}
+                  className="h-12 px-6 bg-accent hover:bg-accent/90 text-accent-foreground font-black uppercase tracking-widest text-[10px] animate-pulse"
+                >
+                  <Lock className="mr-2 h-4 w-4" />
+                  Bericht dauerhaft speichern
+                </Button>
+              )}
               <Button 
-                onClick={() => generateReportPDF(report, firmenname)}
+                onClick={() => {
+                  if (report.meta.tier === 'FREE') {
+                    toast.info("Premium-Feature", {
+                      description: "Der HTML-Export ist nur in den kostenpflichtigen Paketen verfügbar. Sichern Sie sich jetzt den vollen Zugriff!",
+                      action: {
+                        label: "Pakete ansehen",
+                        onClick: () => {
+                          const pricingSection = document.getElementById('pricing');
+                          if (pricingSection) pricingSection.scrollIntoView({ behavior: 'smooth' });
+                        }
+                      }
+                    });
+                    return;
+                  }
+                  generateReportHTML(report, firmenname);
+                }}
+                variant="outline"
+                className="h-12 px-6 border-white/10 hover:bg-white/5"
+              >
+                <Globe className="mr-2 h-4 w-4" />
+                HTML Report
+              </Button>
+              <Button 
+                onClick={() => {
+                  if (report.meta.tier === 'FREE') {
+                    toast.error("Vollständiger Export gesperrt", {
+                      description: "Die PDF-Funktion steht exklusiv Einzel-Report & Pro-Nutzern zur Verfügung.",
+                      action: {
+                        label: "Jetzt freischalten",
+                        onClick: () => {
+                          const pricingSection = document.getElementById('pricing');
+                          if (pricingSection) pricingSection.scrollIntoView({ behavior: 'smooth' });
+                        }
+                      }
+                    });
+                    return;
+                  }
+                  generateReportPDF(report, firmenname);
+                }}
                 className="neo-btn h-12 px-6"
               >
                 <Download className="mr-2 h-4 w-4" />
@@ -114,20 +189,20 @@ export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
       </div>
 
       {/* Modern Navigation */}
-      <div className="sticky top-0 z-50 glass border-b border-border/50">
+      <div className="sticky top-0 z-50 glass border-b border-border/50 shadow-2xl">
         <div className="max-w-6xl mx-auto px-4">
-          <div className="flex overflow-x-auto no-scrollbar gap-2 py-3">
+          <div className="flex overflow-x-auto no-scrollbar gap-2 py-4 items-center h-20">
             {TABS.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold tracking-tight uppercase whitespace-nowrap transition-all ${
+                className={`flex items-center gap-2.5 px-6 py-3 rounded-xl text-xs font-black tracking-widest uppercase whitespace-nowrap transition-all border duration-200 ${
                   activeTab === tab.id
-                    ? "bg-primary text-primary-foreground shadow-[0_0_20px_rgba(59,130,246,0.3)]"
-                    : "text-muted-foreground hover:bg-white/5 hover:text-white"
+                    ? "bg-primary border-primary text-primary-foreground shadow-[0_0_25px_rgba(59,130,246,0.5)] scale-105"
+                    : "text-muted-foreground border-transparent hover:bg-white/5 hover:text-white"
                 }`}
               >
-                {tab.icon}
+                <span className={activeTab === tab.id ? "scale-110" : ""}>{tab.icon}</span>
                 <span>{tab.label}</span>
               </button>
             ))}
@@ -156,6 +231,7 @@ export function ReportView({ report, firmenname, onBack }: ReportViewProps) {
           {activeTab === "meldepflichten" && <MeldepflichtenTab />}
           {activeTab === "gf_haftung" && <GFHaftungTab />}
           {activeTab === "auditor" && <AuditorTab brief={report.auditor_brief} />}
+          {activeTab === "zertifikat" && <ComplianceCertificate report={report} firmenname={firmenname || "Unternehmen XYZ"} />}
         </div>
       </div>
     </div>
@@ -413,13 +489,20 @@ function AuditorTab({ brief }: { brief: GeneratedReport["auditor_brief"] }) {
         <div className="prose prose-invert max-w-none prose-lg">
           {brief.inhalt.split("\n").map((line, i) => {
             if (line.startsWith("# ")) return <h1 key={i} className="text-4xl font-black mb-10 text-white">{line.slice(2)}</h1>;
-            if (line.startsWith("## ")) return <h2 key={i} className="text-xl font-bold mt-12 mb-6 text-primary flex items-center gap-2"><div className="w-5 h-1.5 bg-primary/40 rounded-full"/>{line.slice(3)}</h2>;
-            if (line.startsWith("**") && line.includes("**")) return <p key={i} className="font-bold text-white text-xl mb-4 pl-4 border-l-4 border-primary/50">{line.replace(/\*\*/g, "")}</p>;
-            if (line.match(/^\d+\./)) return <div key={i} className="bg-white/5 p-6 rounded-2xl mb-4 border border-border/50"><span className="text-primary font-black mr-3">{line.match(/^\d+/)?.[0]}.</span><span className="text-white font-medium">{line.replace(/^\d+\.\s/, "").replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-black">$1</strong>')}</span></div>;
-            if (line.startsWith("- ") || line.startsWith("→ ") || line.startsWith("* ")) return <li key={i} className="ml-6 text-muted-foreground mb-3 list-none flex items-center gap-3"><div className="w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0"/><span dangerouslySetInnerHTML={{__html: line.replace(/^[-→*]\s/, "").replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')}} /></li>;
+            if (line.startsWith("## ")) return <h2 key={i} className="text-xl font-bold mt-12 mb-6 text-primary flex items-center gap-3"><div className="w-8 h-2 bg-primary/40 rounded-full"/>{line.slice(3)}</h2>;
+            if (line.startsWith("**") && line.includes("**")) return <p key={i} className="font-bold text-white text-xl mb-4 pl-4 border-l-4 border-primary/50" dangerouslySetInnerHTML={{__html: line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-black">$1</strong>')}} />;
+            if (line.match(/^\d+\./)) return (
+              <div key={i} className="bg-white/5 p-8 rounded-3xl mb-6 border border-white/5 hover:border-primary/20 transition-all group">
+                <div className="flex gap-4">
+                  <span className="text-primary font-black text-2xl opacity-50 group-hover:opacity-100 transition-opacity">{line.match(/^\d+/)?.[0]}.</span>
+                  <span className="text-white text-lg font-medium leading-relaxed" dangerouslySetInnerHTML={{__html: line.replace(/^\d+\.\s/, "").replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-black">$1</strong>')}} />
+                </div>
+              </div>
+            );
+            if (line.startsWith("- ") || line.startsWith("→ ") || line.startsWith("* ")) return <li key={i} className="ml-8 text-zinc-100 mb-4 list-none flex items-start gap-4"><div className="w-2 h-2 rounded-full bg-primary/60 mt-2.5 flex-shrink-0"/><span className="text-lg leading-relaxed" dangerouslySetInnerHTML={{__html: line.replace(/^[-→*]\s/, "").replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')}} /></li>;
             if (line.startsWith("---")) return <hr key={i} className="my-16 border-border/50" />;
             if (line.trim() === "") return null;
-            return <p key={i} className="text-muted-foreground leading-relaxed mb-6" dangerouslySetInnerHTML={{__html: line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')}}></p>;
+            return <p key={i} className="text-zinc-300 leading-relaxed mb-8 text-lg" dangerouslySetInnerHTML={{__html: line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>')}}></p>;
           })}
         </div>
       </CardContent>

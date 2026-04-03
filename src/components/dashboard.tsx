@@ -28,6 +28,7 @@ import { GeneratedReport } from "@/lib/types";
 import { generateReportPDF } from "@/lib/pdf-generator";
 import { ProfileView } from "./profile-view";
 import { Separator } from "./ui/separator";
+import { toast } from "sonner";
 
 interface DashboardProps {
   session: Session;
@@ -58,14 +59,20 @@ export function Dashboard({ session, onStartNew, onViewReport, onHome }: Dashboa
   }, [session.user.id]);
 
   const handleCancelSubscription = () => {
-    alert("Ihre Kündigung wurde vorgemerkt. Unser Support wird Sie in Kürze kontaktieren, um den Prozess abzuschließen.");
+    toast.info("Kündigung vorgemerkt", {
+      description: "Unser Support wird Sie in Kürze kontaktieren, um den Prozess abzuschließen.",
+    });
   };
 
   const handleDeleteAccount = async () => {
+    // We can keep the confirm() for critical actions as it's a native safety barrier,
+    // but the success message should be a toast.
     if (confirm("Sind Sie absolut sicher? Alle Ihre Berichte und Daten werden unwiderruflich gelöscht.")) {
        await supabase.auth.signOut();
        onHome();
-       alert("Ihr Account wurde zur Löschung markiert und Sie wurden abgemeldet.");
+       toast.success("Account zur Löschung markiert", {
+         description: "Sie wurden erfolgreich abgemeldet."
+       });
     }
   };
 

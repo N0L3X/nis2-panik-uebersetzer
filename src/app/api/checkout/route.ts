@@ -14,26 +14,33 @@ export async function POST(req: Request) {
     }
 
     // Create Checkout Sessions from body params.
+    const unitAmount = 
+      tierName === "Einzel-Report" ? 9700 : 
+      tierName === "Pro-Flat" ? 4900 : 
+      tierName === "Enterprise" ? 29900 : 
+      49900; // Fallback
+
     const session = await stripe.checkout.sessions.create({
+      invoice_creation: {
+        enabled: true,
+      },
       line_items: [
         {
-          // For early testing, we can use 'price_...' if we have real products, 
-          // but since we are just starting, we'll use 'price_data' to create dynamic prices.
           price_data: {
             currency: "eur",
             product_data: {
               name: `NIS2-Panik-Übersetzer: ${tierName}`,
-              description: tierName === "Audit-Pro" 
-                ? "Vollständiger KI-Audit-Report & PDF-Export." 
-                : "Laufende Compliance-Überwachung & Support.",
+              description: tierName === "Einzel-Report" 
+                ? "Vollständiger KI-Audit-Report & Compliance-Zertifikat." 
+                : "Laufende Monitoring & Enterprise Compliance Support.",
             },
-            unit_amount: tierName === "Audit-Pro" ? 49900 : 15900, // in cents
-            recurring: tierName === "Compliance-Flat" ? { interval: "month" } : undefined,
+            unit_amount: unitAmount,
+            recurring: (tierName === "Pro-Flat" || tierName === "Enterprise") ? { interval: "month" } : undefined,
           },
           quantity: 1,
         },
       ],
-      mode: tierName === "Compliance-Flat" ? "subscription" : "payment",
+      mode: (tierName === "Pro-Flat" || tierName === "Enterprise") ? "subscription" : "payment",
       success_url: `${req.headers.get("origin")}/?success=true&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.headers.get("origin")}/?canceled=true`,
       customer_email: userEmail,

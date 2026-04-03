@@ -192,19 +192,35 @@ export default function Home() {
   }, []);
 
   const handleOpenReportFromHistory = useCallback((savedResponse: any) => {
-    const mockReport = calculateRealRiskReport(
-      { 
-        branche: savedResponse.branche, 
+    // If the report already has AI-generated data (from Supabase), use it directly
+    if (savedResponse.risiko_matrix && savedResponse.nis2_check) {
+      const restoredReport: GeneratedReport = {
+        meta: savedResponse.meta || { betroffenheit: savedResponse.betroffenheit, branche: savedResponse.branche },
+        is_richtlinie: savedResponse.is_richtlinie,
+        risiko_matrix: savedResponse.risiko_matrix,
+        todo_liste: savedResponse.todo_liste,
+        nis2_check: savedResponse.nis2_check,
+        auditor_brief: savedResponse.auditor_brief,
+      };
+      setReport(restoredReport);
+      setCurrentStep("report");
+      return;
+    }
+
+    // Fallback: Generate locally if no AI data stored
+    const fallbackReport = calculateRealRiskReport(
+      {
+        branche: savedResponse.branche,
         firmenname: savedResponse.firmenname || "Ihr Unternehmen",
-        mitarbeiter: savedResponse.answers?.mitarbeiter || "50-149", 
-        umsatz: savedResponse.answers?.umsatz || "2-10mio", 
-        zulieferer_kritis: savedResponse.answers?.zulieferer_kritis || "nein", 
+        mitarbeiter: savedResponse.answers?.mitarbeiter || "50-149",
+        umsatz: savedResponse.answers?.umsatz || "2-10mio",
+        zulieferer_kritis: savedResponse.answers?.zulieferer_kritis || "nein",
         isb_vorhanden: savedResponse.answers?.isb_vorhanden || "nein"
       },
-      savedResponse.betroffenheit || "wichtig", 
+      savedResponse.betroffenheit || "wichtig",
       savedResponse.answers
     );
-    setReport(mockReport);
+    setReport(fallbackReport);
     setCurrentStep("report");
   }, []);
 
@@ -296,6 +312,11 @@ export default function Home() {
         <ReportView
           report={report}
           firmenname={quickCheckAnswers.firmenname}
+          session={session}
+          onLogin={() => {
+            setAuthView("sign_up");
+            setIsAuthModalOpen(true);
+          }}
           onBack={session ? () => setCurrentStep("dashboard") : handleBackToLanding}
         />
       )}

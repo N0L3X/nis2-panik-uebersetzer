@@ -40,11 +40,13 @@ export async function POST(req: Request) {
         }
 
         // Map Tier Name to Database Plan
-        // Audit-Pro -> starter (One-time)
-        // Compliance-Flat -> pro (Subscription)
+        // Einzel-Report -> starter (One-time)
+        // Pro-Flat -> pro (Subscription)
+        // Enterprise -> enterprise (Subscription)
         let planValue = "free";
-        if (tierName === "Audit-Pro") planValue = "starter";
-        if (tierName === "Compliance-Flat") planValue = "pro";
+        if (tierName === "Einzel-Report") planValue = "starter";
+        if (tierName === "Pro-Flat") planValue = "pro";
+        if (tierName === "Enterprise") planValue = "enterprise";
 
         const updateData: any = {
           plan: planValue,

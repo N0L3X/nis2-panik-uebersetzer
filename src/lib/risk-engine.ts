@@ -124,12 +124,15 @@ export function calculateRealRiskReport(
   checkPara(3, "Business Continuity (Backup)", answers.F5 === "ja_ins_rechenzentrum" && answers.F6 === "ja_regelmaessig" ? "ERFÜLLT" : "TEILWEISE", "Verfügbarkeit der Daten im Katastrophenfall.", answers.F6 !== "ja_regelmaessig" ? "Wiederherstellung wurde nie getestet." : "Backup-Lücken vorhanden.", "Restore-Tests quartalsweise durchführen.");
   checkPara(4, "Sicherheit der Lieferkette", answers.F12 === "ja_standardisiert" ? "ERFÜLLT" : "NICHT_ERFÜLLT", "Überprüfung der IT-Sicherheit bei Zulieferern.", answers.F12 === "nein" ? "Dienstleister werden nicht geprüft." : undefined, "Security-Annex in neue Verträge aufnehmen.");
   checkPara(5, "Netzwerk- & Informationssysteme", answers.F18 === "ja_segmentiert" ? "ERFÜLLT" : "TEILWEISE", "Schutz der Kern-Infrastruktur.", answers.F18 !== "ja_segmentiert" ? "Flaches Netzwerk ohne Trennung." : undefined, "Gast-WLAN und Office-Netz trennen.");
-  checkPara(9, "Kryptografie & Verschlüsselung", answers.F19 === "ueberall" ? "ERFÜLLT" : "TEILWEISE", "Schutz der Daten im Ruhezustand und Transfer.", answers.F19 !== "ueberall" ? "Laptops teils unverschlüsselt." : undefined, "Bitlocker/FileVault für alle Endgeräte.");
+  checkPara(6, "Bewertung der Wirksamkeit", answers.F21 === "ja_regelmaessig" ? "ERFÜLLT" : (answers.F21 === "ja_einmalig" ? "TEILWEISE" : "NICHT_ERFÜLLT"), "Regelmäßige Penetrationstests und Schwachstellenanalysen.", answers.F21 === "nein" ? "Keine Penetrationstests oder Audits durchgeführt." : "Prüfungen nicht regelmäßig.", "Jährliche externe Schwachstellen-Audits beauftragen.");
+  checkPara(7, "Cyberhygiene & Schulung", answers.F15 === "ja_regelmaessig" ? "ERFÜLLT" : (answers.F15 === "selten" ? "TEILWEISE" : "NICHT_ERFÜLLT"), "Grundlegende Cyberhygiene-Praktiken und Mitarbeiterschulungen.", answers.F15 === "nein" ? "Keine Security Awareness Trainings vorhanden." : "Schulungen unregelmäßig oder veraltet.", "Verpflichtende Security Awareness Trainings für alle Mitarbeiter einführen.");
+  checkPara(8, "Kryptografie & Verschlüsselung", answers.F19 === "ueberall" ? "ERFÜLLT" : "TEILWEISE", "Einsatz von Verschlüsselung zum Schutz der Daten im Ruhezustand und bei der Übertragung.", answers.F19 !== "ueberall" ? "Laptops und/oder Datenübertragung teils unverschlüsselt." : undefined, "Bitlocker/FileVault für alle Endgeräte und TLS 1.3 erzwingen.");
+  checkPara(9, "Zugriffskontrolle & Asset-Management", answers.F4 === "ja_automatisiert" ? "ERFÜLLT" : (answers.F4 === "ja_manuell" ? "TEILWEISE" : "NICHT_ERFÜLLT"), "Systematische Verwaltung von Zugriffsrechten und IT-Assets.", answers.F4 === "nein" ? "Kein Offboarding-Prozess und unvollständiges IT-Inventar." : "Prozesse nur teilweise implementiert.", "Automatisiertes Offboarding und Network Discovery einführen.");
   checkPara(10, "Multi-Faktor-Authentifizierung", answers.F2 === "ueberall" ? "ERFÜLLT" : "NICHT_ERFÜLLT", "Sicherer Zugang zu allen wichtigen Systemen.", answers.F2 === "nein" ? "Accounts nur mit Passwort geschützt." : "Lücken bei Legacy-Systemen.", "MFA-Zwang für alle Cloud-Logins.");
 
   return {
     meta: {
-      tool_version: "7.0.0-FullRules",
+      tool_version: "7.1.0-FullRules",
       generiert_am: new Date().toISOString(),
       betroffenheit: betroffenheit,
       branche: quickCheck.branche,

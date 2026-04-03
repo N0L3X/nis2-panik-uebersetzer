@@ -30,7 +30,7 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files
 .env*
 
 # vercel
@@ -39,3 +39,32 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# deploy artifacts & archives
+*.zip
+*.tar.gz
+/temp_deploy_*/
+
+# binaries
+cloudflared.exe
+*.exe
+
+# sensitive admin scripts
+fetch_keys.js
+inspect_and_update.js
+manage_admin.js
+manage_admin_v2.js
+reset_admin_password.js
+super_admin_setup.js
+update_admin.js
+update_subscription.js
+supabase_keys_full.json
+
+# logs
+*.log
+
+# local test data
+test_pdf_payload.json
+
+# audit reports (generated PDFs)
+/audit_reports/

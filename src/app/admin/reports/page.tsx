@@ -19,8 +19,9 @@ import {
   Loader2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { generateReportPDF } from "@/lib/pdf-generator";
+import { generateReportPDF, generateReportHTML } from "@/lib/pdf-generator";
 import { marketingSampleReport } from "@/lib/marketing-sample-data";
+import { Globe } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminReportsPage() {
@@ -215,18 +216,30 @@ export default function AdminReportsPage() {
                     </p>
                 </div>
                 <div className="relative z-10 flex flex-col sm:flex-row gap-3">
-                    <Button 
-                        onClick={async () => {
-                            setLoading(true);
-                            await generateReportPDF(marketingSampleReport, "Präzisionswerkzeuge Müller GmbH", true, secret);
-                            setLoading(false);
-                        }}
-                        disabled={loading}
-                        className="bg-primary hover:bg-primary/80 text-white font-black uppercase tracking-widest text-[10px] h-12 px-8 gap-3 shadow-lg shadow-primary/20 ring-1 ring-white/20"
-                    >
-                        <FileText className="h-4 w-4" />
-                        Muster PDF laden
-                    </Button>
+                        <Button 
+                            onClick={async () => {
+                                setLoading(true);
+                                await generateReportHTML(marketingSampleReport, "Muster-Firma HTML Preview");
+                                setLoading(false);
+                            }}
+                            variant="outline"
+                            className="border-white/20 text-white font-black uppercase tracking-widest text-[10px] h-12 px-8 gap-3 hover:bg-white/5"
+                        >
+                            <Globe className="h-4 w-4" />
+                            Muster HTML
+                        </Button>
+                        <Button 
+                            onClick={async () => {
+                                setLoading(true);
+                                await generateReportPDF(marketingSampleReport, "Präzisionswerkzeuge Müller GmbH", true, secret);
+                                setLoading(false);
+                            }}
+                            disabled={loading}
+                            className="bg-primary hover:bg-primary/80 text-white font-black uppercase tracking-widest text-[10px] h-12 px-8 gap-3 shadow-lg shadow-primary/20 ring-1 ring-white/20"
+                        >
+                            <FileText className="h-4 w-4" />
+                            Muster PDF laden
+                        </Button>
                 </div>
             </div>
         </div>
@@ -301,6 +314,18 @@ export default function AdminReportsPage() {
                                                 >
                                                     {resendingId === report.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <Mail className="h-3 w-3" />}
                                                     Resend
+                                                </Button>
+                                                <Button 
+                                                    onClick={async () => {
+                                                        const reportData = report.report_data || report;
+                                                        await generateReportHTML(reportData, report.firmenname);
+                                                    }}
+                                                    variant="outline" 
+                                                    size="sm"
+                                                    className="h-8 border-white/10 hover:bg-white/5 text-[9px] font-black uppercase tracking-widest gap-2"
+                                                >
+                                                    <Globe className="h-3 w-3" />
+                                                    HTML
                                                 </Button>
                                                 <Button 
                                                     onClick={async () => {

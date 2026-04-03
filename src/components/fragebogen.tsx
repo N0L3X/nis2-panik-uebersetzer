@@ -26,6 +26,8 @@ export function Fragebogen({ branche, onComplete }: FragebogenProps) {
   const [isLeadFormActive, setIsLeadFormActive] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [leadInfo, setLeadInfo] = useState({ name: "", email: "", company: "" });
+  const [dsgvoAccepted, setDsgvoAccepted] = useState(false);
+  const [leadError, setLeadError] = useState<string | null>(null);
 
   // Filter out skipped questions
   const activeQuestions = useMemo(
@@ -127,8 +129,12 @@ export function Fragebogen({ branche, onComplete }: FragebogenProps) {
 
   const handleLeadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLeadError(null);
+    if (!dsgvoAccepted) {
+      setLeadError("Bitte stimmen Sie der Datenschutzerklärung zu, um fortzufahren.");
+      return;
+    }
     setIsSubmitting(true);
-    // Give it a tiny delay for visual "heavy lifting" feel
     setTimeout(() => {
       onComplete({ ...answers, ...leadInfo });
     }, 1200);
@@ -253,7 +259,33 @@ export function Fragebogen({ branche, onComplete }: FragebogenProps) {
                       />
                     </div>
 
-                    <div className="pt-4">
+                    {/* DSGVO Consent */}
+                    <div className="flex items-start gap-3 pt-2">
+                      <input
+                        id="dsgvo-consent"
+                        type="checkbox"
+                        required
+                        checked={dsgvoAccepted}
+                        onChange={(e) => { setDsgvoAccepted(e.target.checked); setLeadError(null); }}
+                        className="mt-1 h-4 w-4 cursor-pointer rounded border-input accent-primary flex-shrink-0"
+                      />
+                      <label htmlFor="dsgvo-consent" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                        Ich stimme der{" "}
+                        <a href="/datenschutz" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:opacity-80">
+                          Datenschutzerklärung
+                        </a>{" "}
+                        zu. Meine Daten werden ausschließlich zur Report-Erstellung verwendet und nicht an Dritte weitergegeben.
+                      </label>
+                    </div>
+
+                    {/* Inline Error */}
+                    {leadError && (
+                      <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-xs text-red-300">
+                        {leadError}
+                      </div>
+                    )}
+
+                    <div className="pt-2">
                       <Button 
                         type="submit" 
                         disabled={isSubmitting}
@@ -267,8 +299,8 @@ export function Fragebogen({ branche, onComplete }: FragebogenProps) {
                           "🚀 Jetzt Gratis-Report abrufen"
                         )}
                       </Button>
-                      <p className="text-[10px] text-muted-foreground mt-4 text-center">
-                        Mit Klick auf den Button akzeptieren Sie unsere Datenschutzbestimmungen. Verschlüsselte Übertragung (SSL).
+                      <p className="text-[10px] text-muted-foreground mt-3 text-center">
+                        🔒 SSL-verschlüsselt · DSGVO-konform · Kein Spam
                       </p>
                     </div>
                   </form>

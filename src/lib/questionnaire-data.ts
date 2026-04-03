@@ -5,14 +5,14 @@ import { Question, FollowupQuestion, QuestionOption } from "./types";
 // ═══════════════════════════════════════════════════
 
 export const BRANCHEN_OPTIONS: QuestionOption[] = [
-  { value: "it_tk", label: "IT- / TK-Dienstleister" },
-  { value: "produktion", label: "Produzierendes Gewerbe / Maschinenbau" },
+  { value: "it_tk", label: "IT- / TK-Dienstleister (BSI-Anforderungen)" },
+  { value: "produktion", label: "Produzierendes Gewerbe / Maschinenbau (OT-Sicherheit)" },
   { value: "handwerk", label: "Handwerk (Elektro, SHK, Metallbau…)" },
-  { value: "logistik", label: "Logistik / Transport" },
-  { value: "gesundheit", label: "Gesundheitswesen (Praxis, Labor, Pflegedienst)" },
-  { value: "kanzlei", label: "Kanzlei / Steuerberatung / Wirtschaftsprüfung" },
-  { value: "energie", label: "Energie / Wasser / Abfall" },
-  { value: "lebensmittel", label: "Lebensmittel" },
+  { value: "logistik", label: "Logistik / Transport (TISAX / Lieferkette)" },
+  { value: "gesundheit", label: "Gesundheitswesen (Patientendaten & Verfügbarkeit)" },
+  { value: "kanzlei", label: "Kanzlei / Steuerberatung (§ 203 StGB Verschwiegenheit)" },
+  { value: "energie", label: "Energie / Wasser / Abfall (KRITIS-Sektor)" },
+  { value: "lebensmittel", label: "Lebensmittel (Qualitätssicherung / HACCP)" },
   { value: "sonstiges", label: "Sonstiges" },
 ];
 
@@ -434,6 +434,100 @@ export const QUESTIONS: Question[] = [
     ],
     paragraph30: "Nr. 1",
   },
+
+  // ── Cluster F: Technische Härtung & Compliance (KRITISCH für §30 Nr. 5, 6) ──
+  {
+    id: "F21",
+    cluster: "F",
+    clusterLabel: "Technische Härtung",
+    clusterIcon: "🛡️",
+    text: "Führen Sie regelmäßige Sicherheitstests oder Schwachstellen-Scans durch?",
+    helpText: "z.B. Penetrationstest (Pentest), automatische Vulnerability-Scans (Nessus, OpenVAS), OWASP-Tests",
+    type: "single",
+    options: [
+      { value: "pentest_extern", label: "Ja, externer Pentest (mind. 1x/Jahr)" },
+      { value: "scan_automatisch", label: "Ja, automatische Scans (z.B. Nessus, Qualys)" },
+      { value: "informell", label: "Gelegentlich, aber nicht systematisch" },
+      { value: "nein", label: "Nein, noch nie" },
+    ],
+    branching: [
+      {
+        triggerValue: "nein",
+        action: "show_hint",
+        hint: "⚠️ §30 Nr. 6 BSIG-neu fordert die regelmäßige Bewertung der Wirksamkeit Ihrer Sicherheitsmaßnahmen. Ohne Tests wissen Sie nicht, ob Ihre Maßnahmen wirklich schützen.",
+      },
+    ],
+    paragraph30: "Nr. 6",
+  },
+  {
+    id: "F22",
+    cluster: "F",
+    clusterLabel: "Technische Härtung",
+    clusterIcon: "🛡️",
+    text: "Sind Ihre internen Netzwerke segmentiert (z.B. Büro-IT getrennt von Produktion / Server-VLAN)?",
+    helpText: "Netzsegmentierung verhindert, dass ein Angreifer nach einem Einbruch sofort Zugriff auf alle Systeme hat (laterale Bewegung).",
+    type: "single",
+    options: [
+      { value: "vlans_firewall", label: "Ja, VLANs mit Firewall-Regeln" },
+      { value: "physisch", label: "Physisch getrennte Netze" },
+      { value: "teilweise", label: "Teilweise, aber nicht konsequent" },
+      { value: "nein", label: "Nein, alles in einem Netz" },
+      { value: "weiss_nicht", label: "Weiß ich nicht" },
+    ],
+    branching: [
+      {
+        triggerValue: ["nein", "weiss_nicht"],
+        action: "show_hint",
+        hint: "⚠️ Fehlende Segmentierung ist der häufigste Grund, warum Ransomware sich im gesamten Unternehmen ausbreitet. Ein Angreifer bewegt sich dann ungehindert von Gerät zu Gerät.",
+      },
+    ],
+    paragraph30: "Nr. 5",
+  },
+  {
+    id: "F23",
+    cluster: "F",
+    clusterLabel: "Technische Härtung",
+    clusterIcon: "🛡️",
+    text: "Verfügt Ihr Unternehmen über eine Cyber-Versicherung?",
+    helpText: "Eine Cyber-Police deckt Schäden durch Ransomware, Datenpannen und Betriebsausfälle ab. Sie ersetzt keine Sicherheitsmaßnahmen, ist aber ein wichtiges Sicherheitsnetz.",
+    type: "single",
+    options: [
+      { value: "ja_umfassend", label: "Ja, umfassend (inkl. Betriebsunterbrechung & Drittschäden)" },
+      { value: "ja_basis", label: "Ja, aber nur Basischutz" },
+      { value: "nein_geplant", label: "Nein, aber in Planung" },
+      { value: "nein", label: "Nein" },
+    ],
+    branching: [
+      {
+        triggerValue: "nein",
+        action: "show_hint",
+        hint: "Ein Ransomware-Ausfall kostet KMUs im Schnitt 4.500 EUR pro Stunde. Ohne Versicherung ist das Eigenkapital des Unternehmens direkt gefährdet.",
+      },
+    ],
+    paragraph30: "Nr. 1",
+  },
+  {
+    id: "F24",
+    cluster: "F",
+    clusterLabel: "Technische Härtung",
+    clusterIcon: "🛡️",
+    text: "Ist Ihrer Geschäftsführung bekannt, dass sie nach §38 NIS2UmsuCG persönlich (mit privatem Vermögen) für Cyber-Vorfälle haften kann?",
+    helpText: "§38 NIS2UmsuCG: Die GF kann bei Fahrlässigkeit auf Schadensersatz in Anspruch genommen werden. Diese Haftung ist nicht delegierbar.",
+    type: "single",
+    options: [
+      { value: "ja_beraten", label: "Ja, wir wurden rechtlich beraten" },
+      { value: "gehoert", label: "Ja, davon gehört – aber noch nicht konkret damit beschäftigt" },
+      { value: "neu", label: "Das ist mir neu" },
+    ],
+    branching: [
+      {
+        triggerValue: ["neu", "gehoert"],
+        action: "show_hint",
+        hint: "⚠️ Bußgelder bis zu 10 Mio. EUR (wesentliche Einrichtungen) können auch auf Privatvermögen der GF durchschlagen. Eine sofortige Rechtsberatung wird dringend empfohlen.",
+      },
+    ],
+    paragraph30: "Nr. 1",
+  },
 ];
 
 // Branchen-spezifische Zusatzfragen
@@ -512,6 +606,28 @@ export const BRANCH_EXTRA_QUESTIONS: Record<string, Question> = {
     ],
     paragraph30: "Nr. 4, Nr. 6",
   },
+  kanzlei_stgb: {
+    id: "FX_KANZ_STGB",
+    cluster: "X",
+    clusterLabel: "Branchenspezifisch",
+    clusterIcon: "⚖️",
+    text: "Gibt es einen dokumentierten Verschlüsselungs-Prozess zum Schutz von Mandantengeheimnissen (§ 203 StGB)?",
+    helpText: "Berufsträger wie Anwälte und Steuerberater unterliegen besonderer Geheimhaltungspflicht. Cloud-Dienste bedürfen spezieller Auftragsverarbeitungsverträge mit §203-StGB-Klausel.",
+    type: "single",
+    options: [
+      { value: "ja_prozess", label: "Ja, strikte Ende-zu-Ende Verschlüsselung & AV-Verträge mit StGB-Klausel" },
+      { value: "nur_av", label: "Wir haben immerhin AV-Verträge unterzeichnet" },
+      { value: "nein", label: "Nein, wir verlassen uns auf Standardprodukte (z.B. normale Office365 Cloud)" },
+    ],
+    branching: [
+      {
+        triggerValue: "nein",
+        action: "show_hint",
+        hint: "⚠️ Ein Verstoß gegen §203 StGB durch unverschlüsselte Datenweitergabe kann zur Strafvollstreckung gegen den Berufsträger führen. Dies priorisiert die Krypto-Maßnahmen (NIS2 Nr.8) extrem hoch.",
+      },
+    ],
+    paragraph30: "Nr. 8",
+  },
   logistik_telematik: {
     id: "FX_LOG_TELEMATIK",
     cluster: "X",
@@ -526,6 +642,37 @@ export const BRANCH_EXTRA_QUESTIONS: Record<string, Question> = {
       { value: "weiss_nicht", label: "Weiß ich nicht" },
     ],
     paragraph30: "Nr. 5, Nr. 10",
+  },
+  energie_kritis: {
+    id: "FX_ENERGIE_KRITIS",
+    cluster: "X",
+    clusterLabel: "Branchenspezifisch",
+    clusterIcon: "⚡",
+    text: "Sind Ihre industriellen Steuerungssysteme (SCADA/ICS/SPS) nach IEC 62443 oder dem BSI-KRITIS-Profil abgesichert?",
+    helpText: "Energieversorger sind häufig KRITIS-Betreiber mit verschärften NIS2-Pflichten (wesentliche Einrichtungen).",
+    type: "single",
+    options: [
+      { value: "ja_zertifiziert", label: "Ja, zertifiziert oder durch BSI geprüft" },
+      { value: "teilweise", label: "Teilweise umgesetzt (Maßnahmenplan vorhanden)" },
+      { value: "nein", label: "Nein, Standard-IT-Sicherheit" },
+      { value: "weiss_nicht", label: "Weiß ich nicht" },
+    ],
+    paragraph30: "Nr. 5, Nr. 6",
+  },
+  lebensmittel_haccp: {
+    id: "FX_LM_HACCP",
+    cluster: "X",
+    clusterLabel: "Branchenspezifisch",
+    clusterIcon: "🍎",
+    text: "Sind Ihre digitalen HACCP-Systeme und Qualitätssicherungs-Datenbanken gegen Manipulation und unbefugten Zugriff geschützt?",
+    helpText: "Manipulierte HACCP-Daten können zu Rückrufaktionen, Behördensanktionen und Lieferstopps führen.",
+    type: "single",
+    options: [
+      { value: "ja_verschluesselt", label: "Ja, verschlüsselt, zugangsbeschränkt und geloggt" },
+      { value: "teilweise", label: "Teilweise gesichert" },
+      { value: "nein", label: "Nein, Standard-Zugangsdaten ohne besondere Sicherung" },
+    ],
+    paragraph30: "Nr. 8, Nr. 9",
   },
 };
 
@@ -575,6 +722,15 @@ export function getQuestionsForBranche(branche: string): Question[] {
   if (branche === "logistik") {
     filtered.push(BRANCH_EXTRA_QUESTIONS.logistik_tisax);
     filtered.push(BRANCH_EXTRA_QUESTIONS.logistik_telematik);
+  }
+  if (branche === "energie") {
+    filtered.push(BRANCH_EXTRA_QUESTIONS.energie_kritis);
+  }
+  if (branche === "lebensmittel") {
+    filtered.push(BRANCH_EXTRA_QUESTIONS.lebensmittel_haccp);
+  }
+  if (branche === "kanzlei") {
+    filtered.push(BRANCH_EXTRA_QUESTIONS.kanzlei_stgb);
   }
 
   return filtered;

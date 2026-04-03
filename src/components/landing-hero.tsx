@@ -6,6 +6,8 @@ import { Check, ShieldCheck, Zap, BarChart3, Clock, Lock, Globe, Award } from "l
 import { motion } from "framer-motion";
 import { LegalModal } from "@/components/legal-modal";
 
+import Image from "next/image";
+
 interface LandingHeroProps {
   onStart: () => void;
 }
@@ -63,7 +65,7 @@ export function LandingHero({ onStart }: LandingHeroProps) {
             className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-2xl leading-relaxed"
           >
             Der KI-Übersetzer, der Gesetzestexte in <span className="text-white font-medium">auditfähige Dokumente</span> verwandelt. <br />
-            <span className="italic opacity-80">Rechtssicher. Automatisiert. Sofort verfügbar.</span>
+            <span className="italic opacity-80 text-primary/90 font-semibold uppercase tracking-wider">Entwickelt von einem IHK Cybersecurity Advisor.</span>
           </motion.p>
 
           <motion.div 
@@ -80,9 +82,27 @@ export function LandingHero({ onStart }: LandingHeroProps) {
               Kostenlosen Check starten
             </Button>
             <div className="flex flex-col items-start gap-1">
-              <div className="flex items-center gap-2 text-muted-foreground/80 text-sm font-medium">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                100% DSGVO-konform
+              <div className="flex items-center gap-3 text-muted-foreground/80 text-sm font-medium">
+                <a 
+                  href="https://badges.ihk-kompetenz.plus/assertion/d31c56f7-f129-491f-8996-f224433fe8b9?id=U2FsdGVkX18aN%207%20hgwRtHCHgAGjRdEATcyINjok5blWnjrN5WWRVxSxvxn1Jrk9" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="relative h-10 w-10 overflow-hidden rounded-full border border-primary/30 p-0.5 bg-white/5 hover:border-primary/60 transition-colors"
+                >
+                  <Image 
+                    src="/ihk-badge.png" 
+                    alt="IHK Cybersecurity Advisor" 
+                    fill 
+                    className="object-contain"
+                  />
+                </a>
+                <div className="flex flex-col">
+                  <span className="flex items-center gap-1.5 leading-none mb-1">
+                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                    100% DSGVO-konform
+                  </span>
+                  <span className="text-[10px] text-primary/70 uppercase font-black tracking-tighter">IHK Cyber Advisor Geprüft</span>
+                </div>
               </div>
               <p className="text-xs text-muted-foreground/60 max-w-[200px] text-left">
                 Sie erhalten den Report am Ende der Analyse bequem per E-Mail (*).
@@ -98,7 +118,7 @@ export function LandingHero({ onStart }: LandingHeroProps) {
             {[
               { icon: <Clock className="h-6 w-6 text-primary" />, title: "Turbo-Dokumentation", desc: "Vom Gesetzestext zum fertigen Report in unter 15 Minuten." },
               { icon: <ShieldCheck className="h-6 w-6 text-primary" />, title: "Rechtssicher", desc: "Expertengestützte Analyse basierend auf §30 NIS2UmsuCG." },
-              { icon: <BarChart3 className="h-6 w-6 text-primary" />, title: "Volle Kontrolle", desc: "Priorisierte To-Do-Listen & Auditor-Briefing inklusive." },
+              { icon: <Award className="h-6 w-6 text-primary" />, title: "IHK Expertise", desc: "Methodik entwickelt und validiert durch einen IHK Cyber Advisor." },
             ].map((item, idx) => (
               <div 
                 key={idx}
@@ -120,9 +140,24 @@ export function LandingHero({ onStart }: LandingHeroProps) {
             className="mt-32 w-full pt-12"
           >
             <p className="text-center text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/50 mb-10">
-              BASIEREND AUF INTERNATIONALEN STANDARDS
+              BASIEREND AUF INTERNATIONALEN STANDARDS & FACHEXPERTISE
             </p>
             <div className="flex flex-wrap justify-center items-center gap-10 md:gap-20 opacity-30 grayscale hover:opacity-100 hover:grayscale-0 transition-all duration-700">
+              <div className="flex items-center gap-2">
+                <a 
+                  href="https://badges.ihk-kompetenz.plus/assertion/d31c56f7-f129-491f-8996-f224433fe8b9?id=U2FsdGVkX18aN%207%20hgwRtHCHgAGjRdEATcyINjok5blWnjrN5WWRVxSxvxn1Jrk9" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="relative h-12 w-24 block hover:scale-110 transition-transform"
+                >
+                  <Image 
+                    src="/ihk-badge.png" 
+                    alt="IHK Cybersecurity Advisor" 
+                    fill 
+                    className="object-contain"
+                  />
+                </a>
+              </div>
               <div className="flex items-center gap-2">
                 < Award className="h-8 w-8" />
                 <span className="font-bold text-lg tracking-tighter">ISO 27001</span>
