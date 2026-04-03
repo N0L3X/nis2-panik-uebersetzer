@@ -2,6 +2,11 @@
 
 Alle relevanten Änderungen am NIS2-Panik-Übersetzer werden hier dokumentiert.
 
+## [1.2.1] - 2026-04-03 — Stripe Billing Portal
+
+### Fixed
+- **Stripe Abrechnung verwalten**: Button im Dashboard hatte keinen onClick-Handler — hat nie funktioniert. Neuer `/api/billing-portal` Endpoint erstellt, der Stripe Customer Portal Session generiert und weiterleitet.
+
 ## [1.2.0] - 2026-04-03 — Launch-Readiness
 
 ### Added
