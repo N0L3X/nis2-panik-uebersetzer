@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { GeneratedReport, QuestionnaireAnswers, QuickCheckAnswers, Betroffenheit } from "@/lib/types";
+import { calculateRealRiskReport } from "@/lib/risk-engine";
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
@@ -110,24 +111,32 @@ GEWÜNSCHTES FORMAT (NUR VALIDES JSON - kein Markdown ausserhalb der String-Feld
 ABSOLUT PFLICHT: Das Feld 'nis2_check.massnahmen' MUSS EXAKT 10 Objekte enthalten (Nr. 1 bis Nr. 10 - einen für jede der 10 §30 BSIG-neu Pflichtmassnahmen). Bewerte jeden Punkt individuell auf Basis der konkreten Fragebogen-Antworten. Der Wert von 'status' darf nur "ERFÜLLT", "TEILWEISE" oder "NICHT_ERFÜLLT" sein.
 `;
 
-    // Configure and call Gemini
-    const model = genAI.getGenerativeModel({ 
-      model: "gemini-2.5-pro",
-      generationConfig: {
-        responseMimeType: "application/json",
+    // Configure and call Gemini — with fallback to local risk-engine
+    let reportContent: GeneratedReport;
+    let llmModel = "gemini-2.5-pro";
+
+    try {
+      const model = genAI.getGenerativeModel({
+        model: "gemini-2.5-pro",
+        generationConfig: {
+          responseMimeType: "application/json",
+        }
+      });
+
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const reportContentString = response.text();
+      reportContent = JSON.parse(reportContentString) as GeneratedReport;
+
+      // Normalize risk score to 0-100 scale
+      if (reportContent.risiko_matrix?.gesamt_risiko_score !== undefined) {
+        const score = reportContent.risiko_matrix.gesamt_risiko_score;
+        reportContent.risiko_matrix.gesamt_risiko_score = Math.max(0, Math.min(100, Math.round(score * 10) / 10));
       }
-    });
-
-    const result = await model.generateContent(prompt);
-    const response = await result.response;
-    const reportContentString = response.text();
-    const reportContent = JSON.parse(reportContentString) as GeneratedReport;
-
-    // Normalize risk score to 0-100 scale
-    if (reportContent.risiko_matrix?.gesamt_risiko_score !== undefined) {
-      let score = reportContent.risiko_matrix.gesamt_risiko_score;
-      // Clamp to valid 0-100 range regardless of what Gemini returns
-      reportContent.risiko_matrix.gesamt_risiko_score = Math.max(0, Math.min(100, Math.round(score * 10) / 10));
+    } catch (aiError: any) {
+      console.error("Gemini AI generation failed, using local fallback:", aiError.message);
+      reportContent = calculateRealRiskReport(quickCheckAnswers, betroffenheit, questionnaireAnswers);
+      llmModel = "fallback-risk-engine";
     }
 
     // Report in Supabase speichern (Admin Client für absolute Persistenz-Garantie)
@@ -158,7 +167,7 @@ ABSOLUT PFLICHT: Das Feld 'nis2_check.massnahmen' MUSS EXAKT 10 Objekte enthalte
       auditor_brief: reportContent.auditor_brief,
       risk_score: reportContent.risiko_matrix?.gesamt_risiko_score || 0,
       generation_status: "completed",
-      llm_model: "gemini-2.5-pro",
+      llm_model: llmModel,
       llm_tokens_used: 0, 
     };
 

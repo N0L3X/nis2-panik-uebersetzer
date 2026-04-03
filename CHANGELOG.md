@@ -2,6 +2,24 @@
 
 Alle relevanten Änderungen am NIS2-Panik-Übersetzer werden hier dokumentiert.
 
+## [1.2.0] - 2026-04-03 — Launch-Readiness
+
+### Added
+- **AGB-Seite** (`/agb`): Vollständige Allgemeine Geschäftsbedingungen für SaaS-Dienst nach deutschem Recht (§§ 1-9: Geltungsbereich, Leistungsbeschreibung, Tarife, Zahlung, Kündigung, Haftung, Datenschutz, Widerruf, Schlussbestimmungen).
+- **Gemini AI Fallback**: Bei Gemini-Fehler (API-Ausfall, JSON-Parse-Error) wird automatisch die lokale Risk-Engine als Fallback genutzt — kein Crash mehr für den User.
+
+### Fixed
+- **Impressum**: Platzhalter-Daten (Mustermann, Musterstraße) durch echte Firmendaten ersetzt (DC INFOSEC, Bochum).
+- **Datenschutzerklärung**: Verantwortliche Stelle mit korrekten Kontaktdaten aktualisiert.
+- **Footer**: AGB-Link aktiviert (war "Bald verfügbar"), Haftungsausschluss-Platzhalter entfernt.
+
+### Security
+- **Admin-Secret Hardcoding entfernt**: Fallback-Secret `nis2-admin-bf2e8c9d42` aus `render-pdf/route.ts` entfernt. Admin-Endpoints akzeptieren nur noch `ADMIN_SECRET` aus Environment-Variable.
+
+### Changed
+- **Gemini Model Upgrade**: `gemini-1.5-pro` auf `gemini-2.5-pro` aktualisiert.
+- **LLM-Model Tracking**: DB-Feld `llm_model` wird jetzt dynamisch gesetzt (Gemini vs. Fallback) statt hardcoded.
+
 ## [1.1.0] - 2026-04-03
 
 ### Fixed
