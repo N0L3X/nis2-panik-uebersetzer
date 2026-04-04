@@ -359,6 +359,6 @@ Nach NIS2 (§30 BSIG-neu) sind Sie als Geschäftsführende Gesellschafter persö
 Wir raten dringend zur sofortigen Umsetzung der im Anhang gelisteten Quick-Wins, insbesondere der Einführung der MFA für alle Fernwartungs-Schnittstellen.
 
 Mit freundlichen Grüßen,
-Dieser Bericht wurde vom Zertifizierten Security-Board unter fachlicher Aufsicht eines IHK zertifizierten Cybersecurity Advisors erstellt.`
+Dieser Bericht wurde vom DC INFOSEC Security-Board unter fachlicher Aufsicht eines IHK zertifizierten Cybersecurity Advisors erstellt.`
   }
 };

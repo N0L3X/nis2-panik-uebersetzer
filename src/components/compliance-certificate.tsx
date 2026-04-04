@@ -43,7 +43,7 @@ export function ComplianceCertificate({ report, firmenname }: ComplianceCertific
           className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:opacity-90 transition-opacity"
         >
           <Award className="h-4 w-4" />
-          Zertifikat drucken / speichern
+          Nachweis drucken / speichern
         </button>
       </div>
 
@@ -73,10 +73,10 @@ export function ComplianceCertificate({ report, firmenname }: ComplianceCertific
               </div>
               <div>
                 <div className="text-xs font-black uppercase tracking-[0.3em] text-yellow-400 mb-1">
-                  Zertifiziertes Security-Board
+                  NIS2-Selbstanalyse-Nachweis
                 </div>
                 <div className="text-2xl font-black text-white uppercase tracking-tight">
-                  NIS2-Compliance-Analyse
+                  NIS2-Readiness-Analyse
                 </div>
               </div>
             </div>
@@ -92,15 +92,14 @@ export function ComplianceCertificate({ report, firmenname }: ComplianceCertific
           {/* Main certificate body */}
           <div className="text-center mb-12">
             <p className="text-muted-foreground text-sm uppercase tracking-[0.2em] mb-3">
-              Dieses Dokument bestätigt, dass
+              Dieses Dokument dokumentiert den Analyse-Stand von
             </p>
             <h2 className="text-4xl md:text-5xl font-black text-white mb-4 tracking-tight">
               {firmenname || "Ihr Unternehmen"}
             </h2>
             <p className="text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-              am <strong className="text-white">{date}</strong> einer vollständigen NIS2-Compliance-Analyse
-              nach <strong className="text-white">Art. 21 NIS2-Richtlinie / §30 BSIG-neu</strong> durch das
-              Zertifizierte Security-Board unterzogen wurde.
+              am <strong className="text-white">{date}</strong> eine vollständige NIS2-Selbstanalyse
+              auf Basis von <strong className="text-white">Art. 21 NIS2-Richtlinie / §30 BSIG-neu</strong> durchgeführt wurde.
             </p>
           </div>
 
@@ -160,14 +159,14 @@ export function ComplianceCertificate({ report, firmenname }: ComplianceCertific
                 <Star className="h-6 w-6 text-yellow-400" />
               </div>
               <div>
-                <div className="text-white font-bold text-sm">Das Security-Board Auditor-Team</div>
+                <div className="text-white font-bold text-sm">DC INFOSEC | NIS2-Panik-Übersetzer</div>
                 <div className="text-muted-foreground/60 text-xs">
-                  Unter fachlicher Aufsicht IHK-zertifizierter Cybersecurity-Advisors
+                  Erstellt mit Unterstützung IHK-zertifizierter Cybersecurity-Advisors
                 </div>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[10px] text-muted-foreground/40 uppercase tracking-widest">Dokumenten-ID</div>
+              <div className="text-[10px] text-muted-foreground/40 uppercase tracking-widest">Nachweis-ID</div>
               <div className="font-mono text-xs text-muted-foreground/60 mt-0.5">
                 NIS2-{report.meta.branche.toUpperCase()}-{new Date(report.meta.generiert_am).getFullYear()}-
                 {Math.random().toString(36).slice(2, 8).toUpperCase()}

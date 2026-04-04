@@ -2,6 +2,13 @@
 
 Alle relevanten Änderungen am NIS2-Panik-Übersetzer werden hier dokumentiert.
 
+## [1.2.2] - 2026-04-04 — Terminologie-Korrektur
+
+### Changed
+- **"Compliance-Zertifikat" → "Analyse-Nachweis"**: Der Begriff "Zertifikat" implizierte eine offizielle Konformitätsbescheinigung, die NIS2 als Gesetz nicht kennt. Umbenannt in allen sichtbaren Stellen: Pricing-Page, Report-Tab, PDF-Export-Button, Checkout-Beschreibung, README.
+- **"Zertifiziertes Security-Board" → "DC INFOSEC Security-Board"**: Branding entfernte den Eindruck einer akkreditierten Zertifizierungsstelle. Betrifft: E-Mail-Templates, KI-Prompt, PDF-Report-Template, Marketing-Daten.
+- Dokument-Header im Analyse-Nachweis: "Dieses Dokument bestätigt, dass" → "Dieses Dokument dokumentiert den Analyse-Stand von" — korrekte Aussage einer Selbstanalyse.
+
 ## [1.2.1] - 2026-04-03 — Stripe Billing Portal
 
 ### Fixed

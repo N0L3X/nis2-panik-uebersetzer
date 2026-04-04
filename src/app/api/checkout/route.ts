@@ -31,7 +31,7 @@ export async function POST(req: Request) {
             product_data: {
               name: `NIS2-Panik-Übersetzer: ${tierName}`,
               description: tierName === "Einzel-Report" 
-                ? "Vollständiger KI-Audit-Report & Compliance-Zertifikat." 
+                ? "Vollständiger KI-Audit-Report & Analyse-Nachweis." 
                 : "Laufende Monitoring & Enterprise Compliance Support.",
             },
             unit_amount: unitAmount,

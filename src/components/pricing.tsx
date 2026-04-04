@@ -43,7 +43,7 @@ const tiers = [
       "Komplette Risiko-Matrix",
       "Priorisierter Maßnahmenplan",
       "PDF & HTML Export",
-      "Compliance-Zertifikat",
+      "Analyse-Nachweis (PDF)",
       "30 Tage Report-Zugriff",
     ],
     locked: [],

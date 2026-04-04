@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     }
 
     const prompt = `
-Du bist das leitende KI-System des **Zertifizierten Security-Boards**.
+Du bist das leitende KI-System des **DC INFOSEC Security-Boards**.
 Unter der fachlichen Aufsicht eines IHK Zertifizierten Cybersecurity Advisors erstellst du hochprofessionelle NIS2-Audits.
 Deine Aufgabe ist eine **tiefgreifende, analytische Auswertung** eines Unternehmensprofils im Auftrag der Geschäftsführung.
 
@@ -105,7 +105,7 @@ GEWÜNSCHTES FORMAT (NUR VALIDES JSON - kein Markdown ausserhalb der String-Feld
     ]
   },
   "auditor_brief": {
-    "inhalt": "Formeller Auditor-Brief an die GF. Stil: sachlich, präzise, DIN-Brief-ähnlich, KEINE Floskeln, KEIN Marketing. Struktur: Betreff: NIS2-Compliance-Audit [Firmenname] | Datum: [Datum] | Anrede: Sehr geehrte Geschäftsführung, | Absatz 1: Zusammenfassung des Befundes | Absatz 2: Das kritischste Risiko mit konkretem EUR-Schaden | Absatz 3: Handlungsauftrag gemäss §38 NIS2UmsuCG (persönliche GF-Haftung) | Absatz 4: Empfehlung nächste Schritte | Signatur: Mit freundlichen Grüssen, Das Security-Board Auditor-Team | Letzter Satz (Pflicht): Dieser Bericht wurde vom Zertifizierten Security-Board unter fachlicher Aufsicht eines IHK zertifizierten Cybersecurity Advisors erstellt."
+    "inhalt": "Formeller Auditor-Brief an die GF. Stil: sachlich, präzise, DIN-Brief-ähnlich, KEINE Floskeln, KEIN Marketing. Struktur: Betreff: NIS2-Compliance-Audit [Firmenname] | Datum: [Datum] | Anrede: Sehr geehrte Geschäftsführung, | Absatz 1: Zusammenfassung des Befundes | Absatz 2: Das kritischste Risiko mit konkretem EUR-Schaden | Absatz 3: Handlungsauftrag gemäss §38 NIS2UmsuCG (persönliche GF-Haftung) | Absatz 4: Empfehlung nächste Schritte | Signatur: Mit freundlichen Grüssen, Das Security-Board Auditor-Team | Letzter Satz (Pflicht): Dieser Bericht wurde vom DC INFOSEC Security-Board unter fachlicher Aufsicht eines IHK zertifizierten Cybersecurity Advisors erstellt."
   }
 }
 ABSOLUT PFLICHT: Das Feld 'nis2_check.massnahmen' MUSS EXAKT 10 Objekte enthalten (Nr. 1 bis Nr. 10 - einen für jede der 10 §30 BSIG-neu Pflichtmassnahmen). Bewerte jeden Punkt individuell auf Basis der konkreten Fragebogen-Antworten. Der Wert von 'status' darf nur "ERFÜLLT", "TEILWEISE" oder "NICHT_ERFÜLLT" sein.

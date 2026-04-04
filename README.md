@@ -38,7 +38,7 @@ Google Gemini 2.5 Pro generiert einen vollständigen, unternehmensspezifischen R
 - PDF-Export (Puppeteer)
 
 ### 4. Dashboard & Compliance-Tracking
-Reports speichern, Fortschritt tracken, Compliance-Zertifikate generieren.
+Reports speichern, Fortschritt tracken, Analyse-Nachweise generieren.
 
 ---
 

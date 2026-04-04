@@ -49,7 +49,7 @@ const TABS: { id: ReportTab; label: string; icon: any }[] = [
   { id: "meldepflichten", label: "§32 Meldepflichten", icon: <Clock className="h-4 w-4" /> },
   { id: "gf_haftung", label: "§38 GF-Haftung", icon: <Briefcase className="h-4 w-4" /> },
   { id: "auditor", label: "Auditor-Brief", icon: <Briefcase className="h-4 w-4" /> },
-  { id: "zertifikat", label: "🏆 Zertifikat", icon: <Award className="h-4 w-4 text-yellow-400" /> },
+  { id: "zertifikat", label: "📋 Analyse-Nachweis", icon: <Award className="h-4 w-4 text-yellow-400" /> },
 ];
 
 export function ReportView({ report, firmenname, session, onLogin, onBack }: ReportViewProps) {

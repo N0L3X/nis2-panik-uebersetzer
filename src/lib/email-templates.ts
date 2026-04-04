@@ -88,7 +88,7 @@ export const generateReportEmailHtml = (
     <body>
         <div class="container">
             <div class="header">
-                <h1>ZERTIFIZIERTES SECURITY-BOARD</h1>
+                <h1>DC INFOSEC | NIS2-ANALYSE</h1>
                 <p style="margin-top: 10px; opacity: 0.8;">Ihr NIS2-Compliance Audit Report</p>
             </div>
             <div class="content">

@@ -138,7 +138,7 @@ export const PremiumReportTemplate: React.FC<PremiumReportTemplateProps> = ({ re
               <Shield className="text-white w-7 h-7" />
             </div>
             <div>
-              <div className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">Zertifiziertes</div>
+              <div className="text-[10px] font-bold tracking-widest text-slate-400 uppercase">DC INFOSEC</div>
               <div className="text-lg font-black tracking-tight text-navy">Security-Board</div>
             </div>
           </div>
@@ -190,7 +190,7 @@ export const PremiumReportTemplate: React.FC<PremiumReportTemplateProps> = ({ re
 
         {/* Footer */}
         <div className="flex justify-between items-center text-[10px] font-medium text-slate-400">
-          <div>© {new Date().getFullYear()} Security-Board Consulting</div>
+          <div>© {new Date().getFullYear()} DC INFOSEC</div>
           <div>Erstellt am {new Date(report.meta.generiert_am).toLocaleDateString('de-DE')}</div>
         </div>
       </div>
