@@ -68,3 +68,4 @@ test_pdf_payload.json
 
 # audit reports (generated PDFs)
 /audit_reports/
+config.yml
